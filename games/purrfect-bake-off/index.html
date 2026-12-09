@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Purrfect Bake-Off</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: giggly, warm picture-book for a 7-year-old who is still learning to read
+   IDEA: a watercolour storybook kitchen where cats hold a baking show
+   PICTURE: big round SVG cats - hers in the middle, three judges at a long table
+   COLOUR and TYPE: pink, lilac and mint washes on warm paper, coral accent; Fredoka, round and friendly
+   LAYOUT: one screen at a time, a title strip with Read-to-me on top, giant tap buttons under the picture */
+:root{color-scheme:light dark;--bg:light-dark(#fff8f1,#1f1a2e);--ink:light-dark(#3b2d52,#f6eefc);--soft:light-dark(#76668f,#c9bce0);--card:light-dark(#ffffffd9,#2e2645e6);--line:light-dark(#e8d8ee,#4a3f66);--coral:#ff6f91;--coralD:#d94d72;--sun:light-dark(#ffe28f,#6e5d22);--sunD:light-dark(#e9bd45,#4d4116);--mint:light-dark(#c4f0dd,#2c5a4d);--mintD:light-dark(#86d3b3,#1d3f36);--lilac:light-dark(#e6d9ff,#41356a);--food:light-dark(#ffe9d4,#4d3526);--foodD:light-dark(#f2bf93,#2f1f15);--cookc:light-dark(#dceafc,#243a57);--cookD:light-dark(#a3c3ea,#152438)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:500 17px/1.45 Fredoka,"Baloo 2","Trebuchet MS",system-ui,sans-serif;overflow-x:clip;background:radial-gradient(42vmax 30vmax at 6% 10%,light-dark(#ffd3df,#4a2d48) 0,transparent 70%),radial-gradient(40vmax 34vmax at 94% 16%,light-dark(#dccbff,#33295a) 0,transparent 70%),radial-gradient(48vmax 32vmax at 50% 108%,light-dark(#c6efdc,#1f3f3a) 0,transparent 70%),var(--bg);background-attachment:fixed}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0;font-weight:700;text-wrap:balance}
+.btn{border:0;border-radius:22px;padding:12px 20px;min-height:56px;font-weight:600;font-size:20px;background:var(--card);box-shadow:0 5px 0 var(--line),0 8px 18px #0000000f;transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}.btn[disabled]{opacity:.4;cursor:not-allowed}
+.go{background:var(--coral);color:#fff;box-shadow:0 6px 0 var(--coralD),0 10px 22px #ff6f9140;font-size:24px;padding:14px 30px;min-height:64px}.go:active{box-shadow:0 2px 0 var(--coralD)}
+.emo{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;line-height:1}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;gap:10px;padding:10px max(3vw,12px);flex-wrap:wrap;max-width:1180px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:22px;margin-right:auto;letter-spacing:.2px}
+.brand svg{width:46px;height:46px}
+.pill{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:999px;padding:6px 14px;font-weight:600;min-height:44px;box-shadow:0 3px 0 var(--line)}
+.paw{min-height:48px;font-size:17px;padding:8px 14px;border-radius:999px}
+</style>
+<header class="top">
+  <div class="brand" id="brand">Purrfect Bake-Off</div>
+  <div class="pill" title="Trophies won"><span class="emo">🏆</span><b id="wins">0</b></div>
+  <button class="btn paw" id="restart" aria-label="Start over"><span class="emo">🐾</span> Start over</button>
+</header>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:4px max(3vw,12px) 48px}
+.screen{display:none;flex-direction:column;align-items:center;gap:18px;animation:fadeIn .35s ease}
+.screen.on{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}}
+.head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;text-align:center}
+.split{display:grid;gap:20px;width:100%;align-items:start}
+@media(min-width:780px){.split{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}}
+.panel{background:var(--card);border-radius:28px;padding:16px;box-shadow:0 6px 0 var(--line),0 12px 30px #0000000d}
+.stage{display:flex;justify-content:center;align-items:flex-end;position:relative}
+.cat{display:block;width:100%;height:auto;overflow:visible}
+.big{width:min(300px,64vw)}
+.wig{animation:wig .5s ease}
+@keyframes wig{25%{transform:rotate(-5deg) scale(1.04)}50%{transform:rotate(5deg) scale(1.06)}75%{transform:rotate(-2deg)}}
+.grid{display:grid;gap:12px;width:100%;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px 10px;border-radius:22px;font-size:15px;font-weight:600;line-height:1.15;text-align:center;min-height:118px;justify-content:space-between}
+.tile svg{width:74px;height:74px;overflow:hidden;flex:none;border-radius:16px;background:light-dark(#fbf3ff,#3a3155)}
+.tile>span.lbl{display:block;background:light-dark(#f1eaf6,#3f3560);border-radius:10px;padding:3px 8px;width:100%;position:relative;z-index:1}
+.tile.sel{background:light-dark(#ffe3ec,#5a2f47);box-shadow:0 5px 0 var(--coral),0 0 0 4px var(--coral) inset}
+.hint{color:var(--soft);font-size:17px;text-align:center;margin:0}
+</style>
+<main>
+
+<!-- SCREEN 1: choose your cat -->
+<style>
+.namebox{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.namebox label{font-size:22px;font-weight:600}
+.namebox input{font:inherit;font-size:22px;padding:10px 16px;border-radius:18px;border:3px solid var(--line);background:var(--card);color:var(--ink);width:min(320px,70vw);min-height:56px}
+.dice{font-size:30px;width:64px;padding:0}
+.furs{max-width:860px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+</style>
+<section class="screen on" id="s-cat">
+  <div class="head"><h1>Pick your cat!</h1></div>
+  <div class="stage"><div class="big" id="catBig"></div></div>
+  <div class="grid furs" id="furs"></div>
+  <div class="namebox"><label for="name">Name:</label><input id="name" maxlength="22" autocomplete="off" placeholder="Type a name"><button class="btn dice" id="dice" aria-label="Pick a funny name"><span class="emo">🎲</span></button></div>
+  <button class="btn go" id="toDress">Next <span class="emo">➜</span></button>
+</section>
+
+<!-- SCREEN 2: dress up -->
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:14px}
+.tab{min-height:52px;font-size:17px;padding:8px 14px;border-radius:999px}
+.tab.sel{background:var(--lilac);box-shadow:0 5px 0 light-dark(#b9a4ff,#2b2350)}
+.items .tile svg{width:80px;height:80px}
+</style>
+<section class="screen" id="s-dress">
+  <div class="head"><h1 id="dressTitle">Dress up your cat!</h1></div>
+  <div class="split">
+    <div class="stage"><div class="big" id="catDress"></div></div>
+    <div class="panel"><div class="tabs" id="tabs"></div><div class="grid items" id="items"></div></div>
+  </div>
+  <p class="hint" id="dressHint">Pick 2 things to wear</p>
+  <button class="btn go" id="toJudges" hidden>I'm ready to bake! <span class="emo">🧁</span></button>
+</section>
+
+<!-- SCREEN 3: meet the judges -->
+<style>
+.table{width:100%;max-width:960px;position:relative;padding-top:44px}
+#s-judging .table{padding-top:clamp(70px,11vw,88px)}
+.judges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,2vw,24px);position:relative;z-index:1}
+.judge{display:flex;flex-direction:column;align-items:center;position:relative;text-align:center}
+.jcat{width:min(190px,100%);transition:transform .3s}
+.jn{font-size:clamp(15px,2.4vw,21px);font-weight:700;margin-top:-4px;position:relative;z-index:2;background:var(--card);padding:2px 12px;border-radius:999px}
+.clue{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:8px;position:relative;z-index:2;width:100%}
+.cl{display:flex;flex-direction:column;align-items:center;gap:4px;border-radius:16px;padding:5px 6px 7px;width:100%;max-width:230px}
+.cl small{font-size:12px;font-weight:700;line-height:1;letter-spacing:.3px}
+.cl>div{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.cl span{display:flex;align-items:center;gap:3px;background:var(--card);border-radius:12px;padding:3px 7px;font-size:clamp(18px,3vw,26px);box-shadow:0 2px 0 var(--line)}
+.cl span.no{background:light-dark(#ffe3e3,#4f2a30)}
+.cl i{font-style:normal;font-size:.68em}
+.cl .ico{width:1.15em;height:1.15em}
+.cluerow{margin-top:14px;align-items:start}.cluerow .clue{margin-top:0}
+.fd{background:var(--food);box-shadow:0 3px 0 var(--foodD)}.ckg{background:var(--cookc);box-shadow:0 3px 0 var(--cookD)}
+.ico{width:1em;height:1em;display:inline-block;vertical-align:middle}
+.cloth{height:46px;margin-top:-34px;border-radius:14px 14px 22px 22px;background:repeating-linear-gradient(90deg,light-dark(#ffb3c6,#8a4560) 0 28px,light-dark(#fff,#5c3a55) 28px 56px);box-shadow:0 8px 0 light-dark(#f08fab,#5a2e45);position:relative;z-index:0}
+.jb{position:absolute;top:-6px;left:50%;transform:translate(-50%,-100%);background:#fff;color:#3b2d52;border-radius:18px;padding:8px 12px;font-size:clamp(14px,2.2vw,18px);font-weight:600;width:max-content;max-width:min(240px,32vw);box-shadow:0 4px 14px #0000001f;z-index:5;line-height:1.2;animation:pop .3s ease}
+.jb::after{content:"";position:absolute;bottom:-10px;left:50%;margin-left:-10px;border:10px solid transparent;border-bottom:0;border-top-color:#fff}
+@keyframes pop{from{transform:translate(-50%,-80%) scale(.6);opacity:0}}
+.judge.sneeze .jcat{animation:sneeze .7s ease}.judge.sleep .jcat{transform:rotate(-8deg) translateY(6px);filter:saturate(.7)}.judge.spin .jcat{animation:spinny 1s ease}
+@keyframes sneeze{30%{transform:scale(.92) translateY(6px)}55%{transform:scale(1.12) translateY(-10px)}}
+@keyframes spinny{to{transform:rotate(360deg)}}
+.judge.tasting .jcat{animation:munch .3s ease 3}
+@keyframes munch{50%{transform:translateY(6px) scale(1.03,.97)}}
+.judge.bleh .jcat{animation:shake .5s ease}
+@keyframes shake{25%{transform:translateX(-8px) rotate(-4deg)}75%{transform:translateX(8px) rotate(4deg)}}
+</style>
+<section class="screen" id="s-judges">
+  <div class="head"><h1>Meet the judges!</h1></div>
+  <p class="hint">Each judge has <b style="background:var(--food);padding:1px 8px;border-radius:8px">Food</b> clues and <b style="background:var(--cookc);padding:1px 8px;border-radius:8px">Cooking</b> clues. <span class="emo">❤️</span> = loves it. <span class="emo">🚫</span> = hates it.</p>
+  <div class="table"><div class="judges" id="judgesMeet"></div><div class="cloth"></div><div class="judges cluerow" id="cluesMeet"></div></div>
+  <p class="hint"><b>To win:</b> make 2 judges purr <span class="emo">😻😻</span> and nobody say bleh <span class="emo">🙀</span></p>
+  <button class="btn go" id="toKitchen">Let's bake! <span class="emo">👩‍🍳</span></button>
+</section>
+
+<!-- SCREEN 4: the kitchen -->
+<style>
+.strip{width:100%;display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+.strip .judges{flex:1 1 420px;max-width:620px}
+.strip .jcat{width:min(92px,100%)}
+.strip .jn{font-size:14px}.strip .cl span{font-size:18px;padding:2px 5px}.strip .cl small{font-size:11px}.strip .cl{padding:4px 4px 6px}
+.kstage{position:relative;display:flex;flex-direction:column;align-items:center;min-height:360px;justify-content:flex-end}
+.kcat{width:min(230px,56vw);margin-bottom:-96px}
+.bowlz{position:relative;width:min(300px,76vw);z-index:2;border-radius:30px;transition:transform .2s}
+.bowlz.hot{transform:scale(1.06)}
+.bowlz svg{display:block;width:100%;height:auto}
+.ring{position:absolute;left:50%;top:-6px;width:150px;height:60px;margin-left:-75px;animation:swirl 5s linear infinite}
+.ring span{position:absolute;font-size:34px;left:50%;top:50%;margin:-20px 0 0 -20px;width:40px;height:40px;display:flex;align-items:center;justify-content:center;animation:bob 1.2s ease-in-out infinite alternate}
+.ring .ico{width:34px;height:34px}
+@keyframes swirl{to{transform:rotate(360deg)}}
+@keyframes bob{to{translate:0 -6px}}
+.inbowl{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px;min-height:48px}
+.chip{min-height:46px;font-size:16px;padding:6px 12px;border-radius:999px}
+.shelf{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+.ing{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;padding:8px 4px;border-radius:20px;font-size:14px;line-height:1.1;font-weight:600;text-align:center;justify-content:center;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+@media(min-width:780px){.ing{touch-action:none}}
+.ing .emo,.ing .ico{font-size:38px;width:42px;height:42px;display:flex;align-items:center;justify-content:center}
+.ing.in{background:light-dark(#e2f7ee,#24473d);box-shadow:0 5px 0 var(--mintD),0 0 0 3px var(--mintD) inset}
+.ghost{position:fixed;z-index:50;pointer-events:none;font-size:46px;transform:translate(-50%,-50%) scale(1.2);filter:drop-shadow(0 6px 8px #0003)}
+.ghost .ico{width:48px;height:48px}
+.steps{display:flex;flex-direction:column;gap:18px}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:22px;line-height:1.1}
+.step b{display:inline-flex;flex:none;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;color:#fff;font-size:21px}
+.step small{font-size:15px;color:var(--soft);font-weight:500}
+.pfood{background:var(--food);box-shadow:0 6px 0 var(--foodD)}.pfood .step b{background:#e8894a}
+.pcook{background:var(--cookc);box-shadow:0 6px 0 var(--cookD)}.pcook .step b{background:#4f86c6}
+.pcook.off{opacity:.55}
+.cook{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ck{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:19px;min-height:110px;padding:8px 4px;background:light-dark(#fff,#1d2d44)}
+.ck .ico{width:54px;height:54px}.ck small{font-size:13px;color:var(--soft);font-weight:500;line-height:1.15}
+.goal{font-size:16px;text-align:center;margin:10px 0 0;color:var(--soft)}
+.app{width:min(260px,70vw)}
+.app svg{width:100%;height:auto;display:block}
+.glow{animation:glow .5s ease-in-out infinite alternate}@keyframes glow{to{opacity:.5}}
+.fz{animation:fz .9s linear infinite}@keyframes fz{from{transform:translateY(0);opacity:1}to{transform:translateY(-34px);opacity:0}}
+.spin{transform-box:fill-box;transform-origin:center;animation:spinny 1.1s linear infinite}
+.steam{animation:fz 1.6s ease-in infinite}
+.dishbox{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;animation:pop2 .5s ease}
+@keyframes pop2{from{transform:scale(.6);opacity:0}}
+.dishbox h2{margin:0;font-size:clamp(24px,4vw,34px);line-height:1.1;text-wrap:balance}
+.dish{width:min(280px,72vw);height:auto}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+</style>
+<section class="screen" id="s-kitchen">
+  <div class="head"><h1>Time to bake!</h1></div>
+  <div class="strip"><div class="judges" id="judgesStrip"></div></div>
+  <div class="split">
+    <div class="panel kstage" id="kstage"></div>
+    <div class="steps">
+      <div class="panel pfood"><h3 class="step"><b>1</b> Pick food <small>3 to 5</small></h3><div class="shelf" id="shelf"></div></div>
+      <div class="panel pcook off" id="pcook"><h3 class="step"><b>2</b> Cook it</h3>
+        <div class="cook" id="cook">
+          <button class="btn ck" data-m="bake" disabled>Bake<small>in the oven</small></button>
+          <button class="btn ck" data-m="fry" disabled>Fry<small>in the pan</small></button>
+          <button class="btn ck" data-m="micro" disabled>Microwave<small>zap it!</small></button>
+        </div></div>
+      <p class="goal" id="goal">Pick 3 to 5 foods for the bowl</p>
+    </div>
+  </div>
+</section>
+
+<!-- SCREEN 5: judging -->
+<style>
+.plate{display:flex;justify-content:center;margin-top:-40px;position:relative;z-index:3}
+.plate .dish{width:min(220px,48vw)}
+.verdict{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;animation:pop2 .5s ease}
+.verdict h2{margin:0;font-size:clamp(30px,6vw,48px);line-height:1.05}
+.score{display:flex;gap:10px;font-size:42px;min-height:52px}
+</style>
+<section class="screen" id="s-judging">
+  <div class="head"><h1 id="judgingTitle">The judges are tasting…</h1></div>
+  <div class="table"><div class="judges" id="judgesTaste"></div><div class="cloth"></div><div class="plate" id="plate"></div></div>
+  <div class="score" id="score" aria-live="polite"></div>
+  <div id="verdict"></div>
+</section>
+
+<!-- SCREEN 6: the maze -->
+<style>
+.mzwrap{width:100%;display:flex;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.mzbox{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 8px 0 light-dark(#86c9a6,#173a30),0 14px 30px #0000001a}
+#mz{display:block}
+#mzcat{position:absolute;left:0;top:0;transition:transform 140ms linear;pointer-events:none;z-index:2}
+#mzcat svg{width:100%;height:100%;display:block}
+.mzbar{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center}
+.pad{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(2,72px);gap:8px}
+.pad button{font-size:34px;padding:0;min-height:72px;border-radius:20px}
+.pad [data-d="0"]{grid-column:2}.pad [data-d="3"]{grid-column:1;grid-row:2}.pad [data-d="2"]{grid-column:2;grid-row:2}.pad [data-d="1"]{grid-column:3;grid-row:2}
+.help{background:var(--sun);box-shadow:0 5px 0 var(--sunD)}
+.bump{animation:shake .3s ease}
+.mzdone{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:light-dark(#fff8f1e6,#1f1a2ee6);z-index:4;text-align:center;padding:16px;animation:fadeIn .4s ease}
+.mzdone h2{margin:0;font-size:clamp(30px,6vw,46px)}
+</style>
+<section class="screen" id="s-maze">
+  <div class="head"><h1 id="mazeTitle">To the maze!</h1></div>
+  <p class="hint">Find the kitchen door <span class="emo">🚪</span> Swipe, use the arrow keys, or tap the arrows.</p>
+  <div class="mzwrap" id="mzwrap"><div class="mzbox" id="mzbox"><canvas id="mz"></canvas><div id="mzcat"></div></div></div>
+  <div class="mzbar">
+    <div class="pad" id="pad"><button class="btn" data-d="0" aria-label="Up">⬆️</button><button class="btn" data-d="3" aria-label="Left">⬅️</button><button class="btn" data-d="2" aria-label="Down">⬇️</button><button class="btn" data-d="1" aria-label="Right">➡️</button></div>
+    <div style="display:flex;flex-direction:column;gap:12px;align-items:center">
+      <button class="btn help" id="helpBtn"><span class="emo">🐾</span> Help me!</button>
+      <div class="pill"><span class="emo">🐟</span><b id="fishN">0</b> treats</div>
+    </div>
+  </div>
+</section>
+
+<!-- WIN -->
+<style>
+.winbox{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+.trophies{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:600px}
+.trophies svg{width:44px;height:52px}
+</style>
+<section class="screen" id="s-win">
+  <div class="head"><h1 id="winTitle">You win!</h1></div>
+  <div class="winbox">
+    <div class="big" id="catWin"></div>
+    <p class="hint" style="font-size:20px">Trophy shelf</p>
+    <div class="trophies" id="trophies"></div>
+    <div class="row"><button class="btn go" id="again">Bake again <span class="emo">🎂</span></button><button class="btn" id="winFish">Go fishing <span class="emo">🎣</span></button><button class="btn" id="newCat">New cat <span class="emo">🐱</span></button></div>
+  </div>
+</section>
+<!-- LEVEL: gone fishing -->
+<style>
+.fwrap{width:100%;display:flex;justify-content:center}
+.fbox{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 8px 0 light-dark(#7fb7d9,#16324a),0 14px 30px #0000001a;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+#fc{display:block}
+.fhud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:2}
+.fhud .pill{font-size:22px;background:#ffffffe0;color:#3b2d52}
+.fhud .low{background:#ffd0dc;animation:pulse .5s ease infinite alternate}
+@keyframes pulse{to{transform:scale(1.1)}}
+.fover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:light-dark(#fff8f1e6,#1f1a2ee6);z-index:3;text-align:center;padding:16px;animation:fadeIn .3s ease;overflow:auto;cursor:default}
+.fover h2{margin:0;font-size:clamp(30px,6vw,52px);line-height:1.05}
+.fover .big2{font-size:clamp(26px,5vw,40px);font-weight:700;color:var(--coralD)}
+.catch{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:680px}
+.catch div{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:16px;padding:4px 10px 4px 4px;font-weight:600;font-size:16px;box-shadow:0 3px 0 var(--line)}
+.catch img{width:64px;height:36px;object-fit:contain}
+.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:620px}
+.legend div{display:flex;align-items:center;gap:2px;font-size:14px;font-weight:600;background:var(--card);border-radius:12px;padding:2px 8px 2px 2px}
+.legend img{width:52px;height:30px;object-fit:contain}
+</style>
+<section class="screen" id="s-fish">
+  <div class="head"><h1>Gone fishing!</h1></div>
+  <p class="hint">Drag anywhere to steer the cloud (your finger doesn't need to touch the hook), or point with the mouse. Put the hook right in front of a fish's mouth!</p>
+  <div class="fwrap" id="fwrap"><div class="fbox" id="fbox"><canvas id="fc"></canvas><div class="fhud"><div class="pill" id="ftime"><span class="emo">⏱️</span> 60</div><div class="pill" id="fscore"><span class="emo">⭐</span> 0</div></div><div class="fover" id="fover"></div></div></div>
+</section>
+</main>
+
+<style>
+.swoosh{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;overflow:hidden}
+.swoosh div{width:180px;animation:fly 1.4s cubic-bezier(.5,0,.5,1) forwards}
+.swoosh b{position:absolute;top:30%;left:0;right:0;text-align:center;font-size:clamp(34px,7vw,64px);color:var(--coral);text-shadow:0 4px 0 #fff;animation:pop2 .4s ease}
+@keyframes fly{0%{transform:translate(-30vw,20vh) rotate(-30deg) scale(.6)}50%{transform:translate(40vw,-12vh) rotate(200deg) scale(1.2)}100%{transform:translate(120vw,10vh) rotate(420deg) scale(.5)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:70;width:100%;height:100%}
+.modal{position:fixed;inset:0;z-index:80;background:#2a203a80;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal .panel{display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;max-width:380px}
+.modal h2{margin:0;font-size:30px}
+</style>
+<canvas id="confetti" hidden></canvas>
+<div class="modal" id="modal" hidden><div class="panel"><h2>Start over?</h2><p class="hint">You'll pick a new cat. Your trophies stay!</p><div class="row"><button class="btn go" id="yes">Yes</button><button class="btn" id="no">No</button></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let SPEED=1;const T=ms=>ms*SPEED;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+
+/* ---------- sound ---------- */
+let AC=null;
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume().catch(()=>{});return AC}
+function tone(f,d,type,vol,when,to){const a=ac();if(!a)return;const t=a.currentTime+(when||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.2,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,f1,f2,vol,when,q){const a=ac();if(!a)return;const t=a.currentTime+(when||0),n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<n;i++)ch[i]=Math.random()*2-1;const s=a.createBufferSource(),fl=a.createBiquadFilter(),g=a.createGain();s.buffer=b;fl.type='bandpass';fl.Q.value=q||1;fl.frequency.setValueAtTime(f1,t);fl.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.3,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl).connect(g).connect(a.destination);s.start(t)}
+const SFX={
+  meow(){const a=ac();if(!a)return;const t=a.currentTime,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(840,t+.16);o.frequency.linearRampToValueAtTime(470,t+.55);f.type='bandpass';f.Q.value=4;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1900,t+.16);f.frequency.linearRampToValueAtTime(700,t+.55);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.4,t+.05);g.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+.65)},
+  ding(){tone(1318,1,'sine',.25);tone(1976,.7,'sine',.07)},
+  pop(){tone(380,.13,'sine',.25,0,950)},
+  squelch(){noise(.55,900,110,.45,0,3);tone(190,.45,'triangle',.16,0,60)},
+  cheer(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.4,'triangle',.18,i*.11));noise(1.3,1800,3200,.1,.4,.5)},
+  whoosh(){noise(.8,250,3200,.4,0,2)},
+  sizzle(){noise(2.2,4200,6500,.1,0,.7)},
+  hum(){tone(110,2.3,'sawtooth',.035);tone(220,2.3,'sine',.03)},
+  oven(){noise(2.2,180,420,.1,0,1)},
+  step(){tone(700,.04,'square',.035)},
+  yum(){tone(523,.16,'sine',.22);tone(784,.3,'sine',.22,.13)},
+  meh(){tone(392,.35,'sine',.16,0,360)},
+  boing(){tone(190,.35,'sine',.22,0,620)},
+  achoo(){noise(.12,600,900,.15,0,1);noise(.35,1600,450,.32,.25,1)},
+  splash(){noise(.55,1400,250,.4,0,.7);tone(260,.2,'sine',.12,0,90)},
+  reel(){for(let i=0;i<7;i++)tone(520+i*80,.05,'square',.04,i*.06)},
+  tick(){tone(1100,.05,'square',.07)},
+  plop(){tone(320,.16,'sine',.25,0,120)}
+};
+
+/* ---------- drawing ---------- */
+const SPR='<svg class="ico" viewBox="0 0 40 40" aria-hidden="true"><g stroke-width="5" stroke-linecap="round"><path d="M7 11l6 4" stroke="#ff6f91"/><path d="M24 6l-2 7" stroke="#5aa9e6"/><path d="M33 15l-6 3" stroke="#f2b31b"/><path d="M9 27l5-4" stroke="#3fbf98"/><path d="M21 32l7 2" stroke="#9b7bff"/><path d="M31 29l3-6" stroke="#ff9f43"/><path d="M18 21l2 1" stroke="#ff6f91"/></g></svg>';
+const ic=x=>x.charAt(0)==='<'?x:`<span class="emo">${x}</span>`;
+function star(cx,cy,r){let p='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;p+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1)}return p+'Z'}
+function heart(cx,cy){return `M${cx} ${cy+11}C${cx-24} ${cy-3} ${cx-12} ${cy-21} ${cx} ${cy-8}C${cx+12} ${cy-21} ${cx+24} ${cy-3} ${cx} ${cy+11}Z`}
+function trophySVG(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-30 -2 q-16 0 -14 16 q2 12 18 12 M30 -2 q16 0 14 16 q-2 12 -18 12" fill="none" stroke="#e0a91c" stroke-width="6"/><path d="M-26 -6 h52 v10 q0 32 -26 36 q-26 -4 -26 -36z" fill="#ffd24a" stroke="#c99a2e" stroke-width="3"/><rect x="-6" y="38" width="12" height="12" fill="#e0a91c"/><rect x="-22" y="48" width="44" height="12" rx="4" fill="#b8792f" stroke="#8a5620" stroke-width="2"/><path d="${star(0,14,10)}" fill="#fff6c9"/></g>`}
+
+const FURS={
+  orange:{n:'Orange',b:'#f6a75e',s:'#dc7f33',w:'#fde7cf',f:'#fde7cf',e:'#7cc36b',pat:'tabby'},
+  black:{n:'Black',b:'#3d3744',s:'#25212b',o:'#25212b',w:'#575061',f:'#3d3744',e:'#ffd447',wh:'#e9e4f0'},
+  white:{n:'White',b:'#fdfaf6',s:'#ece2d8',o:'#c9bcae',w:'#ffffff',f:'#ffffff',e:'#7ab8f5'},
+  grey:{n:'Grey',b:'#a3acb7',s:'#7e8893',w:'#e6e9ee',f:'#e6e9ee',e:'#f2b84b'},
+  tabby:{n:'Tabby',b:'#bf9264',s:'#7d5636',w:'#f3e4d1',f:'#f3e4d1',e:'#9bc95a',pat:'tabby'},
+  calico:{n:'Calico',b:'#fdfaf6',s:'#ece2d8',o:'#c9bcae',w:'#ffffff',f:'#ffffff',e:'#8ccf7a',pat:'calico'},
+  rainbow:{n:'Rainbow',b:'#c9a6ff',s:'#a77bf0',o:'#9a74d6',w:'#fff0fb',f:'#fff0fb',e:'#ff6f91',pat:'rainbow'}
+};
+let UID=0;
+function catSVG(f,it,o){it=it||{};o=o||{};const u='g'+(++UID),sk=f.o||f.s,fill=f.pat==='rainbow'?`url(#${u})`:f.b,mood=o.mood||'',wh=f.wh||'#5a4a6a';
+  let d=`<svg viewBox="${o.vb||'0 -20 200 270'}" class="cat" aria-hidden="true">`;
+  if(f.pat==='rainbow')d+=`<defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb3c7"/><stop offset=".35" stop-color="#ffe08a"/><stop offset=".65" stop-color="#a8ecc9"/><stop offset="1" stop-color="#b9a4ff"/></linearGradient></defs>`;
+  d+='<ellipse cx="100" cy="242" rx="72" ry="8" fill="#000" opacity=".08"/>';
+  if(it.outfit==='cape'||it.outfit==='super')d+=`<path d="M60 140 Q36 200 46 240 L154 240 Q164 200 140 140 Z" fill="#e8455f" stroke="#b8304a" stroke-width="3"/>`;
+  const tail='M146 214 C192 206 188 148 168 126';
+  d+=`<path d="${tail}" fill="none" stroke="${sk}" stroke-width="23" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${fill}" stroke-width="17" stroke-linecap="round"/>`;
+  d+=`<ellipse cx="100" cy="185" rx="56" ry="52" fill="${fill}" stroke="${sk}" stroke-width="3"/>`;
+  if(f.pat==='tabby')d+=`<path d="M50 172 q12 5 18 -2 M150 172 q-12 5 -18 -2 M48 194 q12 5 18 -2 M152 194 q-12 5 -18 -2" stroke="${f.s}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  if(f.pat==='calico')d+='<ellipse cx="132" cy="168" rx="17" ry="14" fill="#f4a259"/><ellipse cx="70" cy="204" rx="13" ry="11" fill="#3d3744"/>';
+  d+=`<ellipse cx="100" cy="195" rx="30" ry="36" fill="${f.w}"/>`;
+  d+=`<ellipse cx="76" cy="234" rx="17" ry="10" fill="${f.f}" stroke="${sk}" stroke-width="3"/><ellipse cx="124" cy="234" rx="17" ry="10" fill="${f.f}" stroke="${sk}" stroke-width="3"/>`;
+  if(it.outfit==='apron')d+='<path d="M86 142 L80 152 M114 142 L120 152" stroke="#f0a3b9" stroke-width="4"/><path d="M74 152 H126 L134 228 Q100 238 66 228 Z" fill="#fff" stroke="#f0a3b9" stroke-width="3"/><path d="M70 214 Q100 222 130 214" stroke="#ffb3c6" stroke-width="5" fill="none"/><rect x="88" y="180" width="24" height="18" rx="5" fill="#ffd0dc" stroke="#f0a3b9" stroke-width="2"/>';
+  if(it.outfit==='super')d+=`<ellipse cx="100" cy="185" rx="56" ry="52" fill="#4a7bec" stroke="#2f58b8" stroke-width="3"/><rect x="46" y="206" width="108" height="10" rx="4" fill="#ffd24a"/><path d="${star(100,178,20)}" fill="#ffd24a" stroke="#e0a91c" stroke-width="2"/>`;
+  if(it.outfit==='tutu'){d+='<ellipse cx="100" cy="204" rx="66" ry="15" fill="#ffb3d1" stroke="#f080ae" stroke-width="3"/>';for(let x=42;x<=158;x+=14.5)d+=`<circle cx="${x}" cy="213" r="8" fill="#ffc9df" stroke="#f080ae" stroke-width="2"/>`}
+  if(it.extra||o.trophy)d+=`<circle cx="150" cy="204" r="11" fill="${f.f}" stroke="${sk}" stroke-width="3"/>`;
+  if(f.fluff)for(let i=0;i<18;i++){const a=i/18*Math.PI*2;d+=`<circle cx="${(100+56*Math.cos(a)).toFixed(1)}" cy="${(94+48*Math.sin(a)).toFixed(1)}" r="13" fill="${f.b}" stroke="${sk}" stroke-width="2.5"/>`}
+  d+=`<path d="M56 78 L58 22 L96 50 Z" fill="${fill}" stroke="${sk}" stroke-width="3" stroke-linejoin="round"/><path d="M144 78 L142 22 L104 50 Z" fill="${fill}" stroke="${sk}" stroke-width="3" stroke-linejoin="round"/><path d="M64 66 L65 36 L86 52 Z M136 66 L135 36 L114 52 Z" fill="#f7b2bf"/>`;
+  d+=`<ellipse cx="100" cy="92" rx="56" ry="50" fill="${fill}" stroke="${f.fluff?'none':sk}" stroke-width="3"/>`;
+  if(f.pat==='tabby')d+=`<path d="M91 47 l3 14 M100 44 v17 M109 47 l-3 14 M46 90 h13 M48 102 h11 M154 90 h-13 M152 102 h-11" stroke="${f.s}" stroke-width="5" stroke-linecap="round"/>`;
+  if(f.pat==='calico')d+='<path d="M58 62 Q74 46 96 50 Q90 76 66 84 Q54 78 58 62Z" fill="#f4a259"/><path d="M120 49 Q144 48 150 74 Q132 72 120 49Z" fill="#3d3744"/>';
+  d+=`<ellipse cx="100" cy="113" rx="25" ry="16" fill="${f.w}"/>`;
+  if(mood==='happy')d+='<path d="M69 92 q11 -13 22 0 M109 92 q11 -13 22 0" stroke="#2b2233" stroke-width="5" fill="none" stroke-linecap="round"/>';
+  else if(mood==='sleep')d+='<path d="M70 92 q10 6 20 0 M110 92 q10 6 20 0" stroke="#2b2233" stroke-width="4" fill="none" stroke-linecap="round"/>';
+  else if(mood==='yuck')d+='<path d="M70 84 l18 8 l-18 8 M130 84 l-18 8 l18 8" stroke="#2b2233" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+  else d+=`<ellipse cx="80" cy="90" rx="10" ry="12" fill="${f.e}"/><ellipse cx="120" cy="90" rx="10" ry="12" fill="${f.e}"/><ellipse cx="80" cy="91" rx="5" ry="9" fill="#2b2233"/><ellipse cx="120" cy="91" rx="5" ry="9" fill="#2b2233"/><circle cx="83" cy="86" r="3" fill="#fff"/><circle cx="123" cy="86" r="3" fill="#fff"/>`;
+  d+='<circle cx="64" cy="108" r="8" fill="#ff8fab" opacity=".4"/><circle cx="136" cy="108" r="8" fill="#ff8fab" opacity=".4"/>';
+  d+='<path d="M94 104 h12 l-6 7 z" fill="#ff8fab" stroke="#e06c8c" stroke-width="1.5" stroke-linejoin="round"/>';
+  if(mood==='happy')d+='<path d="M88 113 q12 16 24 0 z" fill="#c2405f" stroke="#2b2233" stroke-width="2.5" stroke-linejoin="round"/>';
+  else if(mood==='yuck')d+='<path d="M84 121 q4 -6 8 0 q4 6 8 0 q4 -6 8 0 q4 6 8 0" stroke="#2b2233" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M104 122 q4 12 10 6" fill="#9be08a" stroke="#5fae4e" stroke-width="2"/>';
+  else if(mood==='meh')d+='<path d="M90 117 h20" stroke="#2b2233" stroke-width="3" stroke-linecap="round"/>';
+  else d+='<path d="M100 111 q-6 9 -13 3 M100 111 q6 9 13 3" stroke="#2b2233" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  d+=`<path d="M74 112 L38 105 M74 118 L38 121 M126 112 L162 105 M126 118 L162 121" stroke="${wh}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
+  const g=it.glasses;
+  if(g==='heart')d+=`<path d="${heart(80,90)} ${heart(120,90)}" fill="#ff6f91" fill-opacity=".85" stroke="#d94d72" stroke-width="2.5"/><path d="M92 86 h16" stroke="#d94d72" stroke-width="3"/>`;
+  if(g==='monocle')d+='<circle cx="120" cy="90" r="16" fill="#cfeeff" fill-opacity=".35" stroke="#d6a531" stroke-width="4"/><path d="M134 99 q16 28 2 52" stroke="#d6a531" stroke-width="2" fill="none"/>';
+  if(g==='sun')d+='<rect x="63" y="80" width="34" height="22" rx="10" fill="#2b2233"/><rect x="103" y="80" width="34" height="22" rx="10" fill="#2b2233"/><path d="M97 88 h6 M63 86 l-14 -4 M137 86 l14 -4" stroke="#2b2233" stroke-width="3"/><path d="M69 86 l8 -3 M109 86 l8 -3" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>';
+  const n=it.neck;
+  if(n==='bowtie')d+='<path d="M100 142 L77 129 L77 155 Z M100 142 L123 129 L123 155 Z" fill="#e8455f" stroke="#b8304a" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="142" r="6" fill="#b8304a"/>';
+  if(n==='scarf')d+='<path d="M120 148 l8 42 l15 -4 l-9 -40Z" fill="#5aa9e6" stroke="#3b84c0" stroke-width="3"/><path d="M58 130 Q100 156 142 130 L144 146 Q100 172 56 146 Z" fill="#5aa9e6" stroke="#3b84c0" stroke-width="3"/><path d="M76 143 l4 12 M96 148 l2 13 M118 146 l-2 12" stroke="#fff" stroke-width="4" opacity=".7"/>';
+  if(n==='bell')d+='<path d="M62 136 Q100 155 138 136" stroke="#e8455f" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="100" cy="153" r="10" fill="#ffd24a" stroke="#c99a2e" stroke-width="3"/><path d="M92 155h16" stroke="#c99a2e" stroke-width="2"/>';
+  if(n==='pearls'){for(let i=0;i<=10;i++){const t=i/10,x=(1-t)*(1-t)*62+2*(1-t)*t*100+t*t*138,y=(1-t)*(1-t)*134+2*(1-t)*t*162+t*t*134;d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="#fff" stroke="#d8cfe0" stroke-width="1.5"/>`}}
+  const h=it.hat;
+  if(h==='chef')d+='<path d="M68 36 C50 32 52 2 76 8 C80 -8 106 -10 110 6 C130 -4 150 14 132 36 Z" fill="#fff" stroke="#cfc4d8" stroke-width="3"/><rect x="70" y="30" width="60" height="20" rx="5" fill="#fff" stroke="#cfc4d8" stroke-width="3"/>';
+  if(h==='crown')d+=`<path d="M68 50 L65 14 L84 30 L100 6 L116 30 L135 14 L132 50 Z" fill="#ffd24a" stroke="#c99a2e" stroke-width="3" stroke-linejoin="round"/><circle cx="100" cy="38" r="5" fill="#ff6f91"/><circle cx="80" cy="41" r="4" fill="#5aa9e6"/><circle cx="120" cy="41" r="4" fill="#3fbf98"/>`;
+  if(h==='party')d+='<path d="M76 48 L100 -8 L124 48 Z" fill="#7ad0b8" stroke="#3fa58b" stroke-width="3" stroke-linejoin="round"/><path d="M84 30 L114 20 M80 42 L120 32 M92 10 L108 6" stroke="#ffd24a" stroke-width="5"/><circle cx="100" cy="-10" r="8" fill="#ff6f91"/>';
+  if(h==='flower'){const C=['#ff8fab','#ffd24a','#b9a4ff','#7ad0b8','#ff9f43'];for(let i=0;i<7;i++){const a=Math.PI*(1.12+i*.127),x=100+54*Math.cos(a),y=90+50*Math.sin(a);for(let p=0;p<5;p++){const b=p/5*Math.PI*2;d+=`<circle cx="${(x+6*Math.cos(b)).toFixed(1)}" cy="${(y+6*Math.sin(b)).toFixed(1)}" r="5" fill="${C[i%5]}"/>`}d+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="#fff6c9"/>`}}
+  if(h==='cowboy')d+='<path d="M72 46 Q68 8 100 14 Q132 8 128 46 Z" fill="#b5784a" stroke="#7a4a26" stroke-width="3"/><path d="M74 38 Q100 45 126 38" stroke="#e8455f" stroke-width="6" fill="none"/><path d="M28 44 Q100 70 172 44 Q170 56 100 60 Q30 56 28 44Z" fill="#b5784a" stroke="#7a4a26" stroke-width="3"/>';
+  if(h==='tiara')d+='<path d="M74 47 L80 28 L91 39 L100 20 L109 39 L120 28 L126 47 Z" fill="#eef1ff" stroke="#9aa6d6" stroke-width="2.5" stroke-linejoin="round"/><circle cx="100" cy="33" r="4.5" fill="#ff8fab"/><circle cx="84" cy="40" r="3" fill="#7ab8f5"/><circle cx="116" cy="40" r="3" fill="#7ab8f5"/>';
+  const x=it.extra;
+  if(x==='wand')d+=`<path d="M150 200 L176 118" stroke="#6b4a8a" stroke-width="6" stroke-linecap="round"/><path d="${star(178,110,15)}" fill="#ffd24a" stroke="#e0a91c" stroke-width="2"/><path d="M160 92 l4 4 M194 96 l-4 4 M188 128 l3 3" stroke="#ffd24a" stroke-width="3" stroke-linecap="round"/>`;
+  if(x==='balloon')d+='<path d="M150 200 Q162 150 172 72" stroke="#7a6a92" stroke-width="2" fill="none"/><ellipse cx="174" cy="46" rx="22" ry="27" fill="#ff6f91" stroke="#d94d72" stroke-width="3"/><path d="M170 72 l4 6 l4 -6z" fill="#d94d72"/><ellipse cx="166" cy="36" rx="5" ry="8" fill="#fff" opacity=".5"/>';
+  if(x==='magnify')d+='<path d="M150 200 L166 168" stroke="#7a4a26" stroke-width="8" stroke-linecap="round"/><circle cx="173" cy="152" r="18" fill="#cdeeff" fill-opacity=".6" stroke="#5a4a6a" stroke-width="5"/><path d="M164 146 q4 -6 10 -6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  if(o.trophy)d+=trophySVG(100,176,.95)+`<circle cx="72" cy="196" r="11" fill="${f.f}" stroke="${sk}" stroke-width="3"/><circle cx="128" cy="196" r="11" fill="${f.f}" stroke="${sk}" stroke-width="3"/>`;
+  return d+'</svg>'}
+
+/* ---------- game data ---------- */
+const WARD=[
+  {k:'hat',n:'Hats',vb:'24 -22 152 120',items:[['chef','Chef hat'],['crown','Crown'],['party','Party hat'],['flower','Flower crown'],['cowboy','Cowboy hat']]},
+  {k:'glasses',n:'Glasses',vb:'40 48 120 84',items:[['heart','Heart glasses'],['monocle','Monocle'],['sun','Sunglasses']]},
+  {k:'neck',n:'Neck',vb:'40 104 120 96',items:[['bowtie','Bow tie'],['scarf','Scarf'],['bell','Bell collar'],['pearls','Pearls']]},
+  {k:'outfit',n:'Outfits',vb:'10 -10 190 260',items:[['apron','Apron'],['cape','Cape'],['tutu','Tutu'],['super','Super suit']]},
+  {k:'extra',n:'Extras',vb:'10 -10 190 260',items:[['wand','Magic wand'],['balloon','Balloon'],['magnify','Magnifying glass']]}
+];
+const ING=[
+  {id:'fish',n:'Fish',s:'Fish',e:'🐟',t:['fish']},
+  {id:'milk',n:'Milk',s:'Milk',e:'🥛',t:['milk']},
+  {id:'cheese',n:'Cheese',s:'Cheese',e:'🧀',t:['cheese']},
+  {id:'sprinkles',n:'Sprinkles',s:'Sprinkle',e:SPR,t:['sprinkles','sweet']},
+  {id:'catnip',n:'Catnip',s:'Catnip',e:'🌿',t:['catnip']},
+  {id:'choc',n:'Pretend-chocolate chips',s:'Chocolate Chip',e:'🍫',t:['sweet']},
+  {id:'pepper',n:'Spicy pepper',s:'Spicy Pepper',e:'🌶️',t:['spicy']},
+  {id:'broccoli',n:'Broccoli',s:'Broccoli',e:'🥦',t:['veg']},
+  {id:'sardines',n:'Sardines',s:'Sardine',e:'🥫',t:['fish']},
+  {id:'honey',n:'Honey',s:'Honey',e:'🍯',t:['sweet']},
+  {id:'cereal',n:'Crunchy cereal',s:'Cereal',e:'🥣',t:[]},
+  {id:'berry',n:'Strawberry',s:'Strawberry',e:'🍓',t:['fruit','sweet']},
+  {id:'yarn',n:'Yarn ball',s:'Yarn',e:'🧶',t:['silly']},
+  {id:'mouse',n:'Mouse cookie',s:'Mouse Cookie',e:'🐭',t:['sweet']},
+  {id:'icecream',n:'Ice cream',s:'Ice Cream',e:'🍦',t:['sweet','milk']}
+];
+const IB=Object.fromEntries(ING.map(i=>[i.id,i]));
+const TR={fish:['fish','🐟'],sweet:['sweet things','🍯'],catnip:['catnip','🌿'],milk:['milk','🥛'],sprinkles:['sprinkles',SPR],cheese:['cheese','🧀'],fruit:['fruit','🍓'],spicy:['spicy food','🌶️'],veg:['vegetables','🥦']};
+const HATE_LINE={spicy:'Bleh! Too spicy! My tongue is on fire!',veg:'Ew, vegetables! Bleh!',cheese:'Bleh! Too cheesy!',fruit:'Bleh! No fruit for me!',fish:'Bleh! Too fishy!',milk:'Bleh! No milk for me!'};
+const LIKE_POOL=['fish','sweet','catnip','milk','sprinkles','cheese','fruit'];
+const HATE_POOL=['spicy','veg','fish','cheese','fruit','milk'];
+const METHODS=['bake','fry','micro'],MW={bake:'baked',fry:'fried',micro:'microwaved'};
+const MICON={
+  bake:'<svg class="ico" viewBox="0 0 40 40" aria-label="Bake"><rect x="5" y="2" width="30" height="36" rx="5" fill="#f1e4f7" stroke="#8e7aa8" stroke-width="3"/><circle cx="12" cy="8" r="2.2" fill="#8e7aa8"/><circle cx="19" cy="8" r="2.2" fill="#8e7aa8"/><rect x="9" y="14" width="22" height="19" rx="3" fill="#4a2f28"/><path d="M14 31 q-3 -6 2 -10 q0 4 3 4 q-1 -6 4 -9 q-1 5 3 8 q2 3 -1 7z" fill="#ff7a1a"/><path d="M17 31 q-1 -4 2 -5 q0 3 2 3 q2 1 1 2z" fill="#ffd24a"/></svg>',
+  fry:'<svg class="ico" viewBox="0 0 40 40" aria-label="Fry"><path d="M27 25 L39 18" stroke="#5a4a6a" stroke-width="4.5" stroke-linecap="round"/><ellipse cx="16" cy="28" rx="14.5" ry="7.5" fill="#3f3850"/><ellipse cx="16" cy="26" rx="11" ry="4.2" fill="#f1c45a"/><circle cx="12" cy="25.5" r="2.5" fill="#fff8e1"/><circle cx="12" cy="25.5" r="1.1" fill="#ffb300"/><path d="M9 16 q3 -4 0 -8 M16 16 q3 -4 0 -8 M23 16 q3 -4 0 -8" stroke="#b9b0c8" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>',
+  micro:'<svg class="ico" viewBox="0 0 40 40" aria-label="Microwave"><rect x="1.5" y="8" width="37" height="25" rx="4" fill="#d7dde8" stroke="#6f7c99" stroke-width="3"/><rect x="5" y="11.5" width="22" height="18" rx="2" fill="#bfe3ff"/><path d="M17 13 l-5 8 h4 l-3 7 l8 -10 h-4 l3 -5z" fill="#ffd24a" stroke="#d9a400" stroke-width="1"/><rect x="29.5" y="12" width="6" height="5" rx="1" fill="#2b2233"/><circle cx="32.5" cy="22" r="1.8" fill="#6f7c99"/><circle cx="32.5" cy="27" r="1.8" fill="#6f7c99"/></svg>'};
+const JUDGES=[
+  {n:'Judge Franny',fur:{b:'#b48b62',s:'#6e4c30',w:'#ffffff',f:'#ffffff',e:'#a5cf5e',pat:'tabby'},it:{}},
+  {n:'Judge Phinny',fur:{b:'#b48b62',s:'#6e4c30',w:'#eadac4',f:'#8a6140',e:'#e9c048',pat:'tabby'},it:{neck:'bowtie'}},
+  {n:'Duchess Floof',fur:{b:'#fffdfb',s:'#efe6dd',o:'#cfc2b6',w:'#ffffff',f:'#ffffff',e:'#79b4f2',fluff:true},it:{hat:'tiara',neck:'pearls'}}
+];
+const BASE=[...new Set('Muffin Biscuit Noodle Pancake Waffles Pickles Jellybean Meatball Mittens Whiskers Socks Boots Pumpkin Peanut Cupcake Cookie Marshmallow Toffee Caramel Butterscotch Nugget Dumpling Wonton Mochi Sushi Nacho Taco Pretzel Bagel Crumpet Scone Truffle Fudge Brownie Snickerdoodle Gingersnap Sprinkles Bubbles Button Pebble Pudding Custard Jelly Maple Honey Clover Daisy Poppy Willow Hazel Olive Pepper Ginger Cinnamon Nutmeg Paprika Basil Sage Juniper Luna Stella Nova Comet Cosmo Rocket Ziggy Pixel Widget Gizmo Sprocket Doodle Scribble Squiggle Wiggles Giggles Fluffy Fuzzball Furball Puffin Pom-Pom Tumbleweed Thistle Acorn Chestnut Pinecone Mushroom Turnip Radish Parsnip Beans Sardine Kipper Shrimp Barnacle Pumpernickel Rutabaga Zucchini Kiwi Mango Peach Plum Cherry Lemon Tangerine Coconut Banana Blueberry Raspberry Gumdrop Lollipop Jujube Taffy Bonbon Smudge Shadow Smokey Snowball Frosty Blizzard Puddle Misty Stormy Sunny Sparky Bandit Rascal Scamp Rumple Tiger Leo Felix Oscar Milo Otis Ollie Archie Winston Percy Rupert Humphrey Bartholomew Reginald Mortimer Agatha Beatrice Clementine Matilda Penelope Gertrude Mabel Winifred Dorothy Edna Ethel Florence Ophelia Esmeralda Wilhelmina Tofu Dimsum Pierogi Churro Pistachio Cashew Walnut Popcorn Jambalaya Ravioli Gnocchi Tortellini Meringue Eclair Tapioca Snoozy Sleepy Zoomy Bouncy Wobble Bean Sprout Pip Squeak Tinsel Jingles Marbles Domino Checkers Patches Freckles Speckles Dot Ziggy Gumball Butterbean'.split(' '))];
+const PRE=['Doctor','Professor','Mister','Madam','Miss','Lady','Sir','Captain','Duke','Duchess','Prince','Princess','Baron','Baroness','Count','Queen','King','Little','Big','Auntie','Uncle','Grandma','Grandpa','Chef','Admiral','Major','Agent','Lord','Sergeant','Judge','Wizard','Mayor'];
+const SURP=['Mc','Mac','Van ','von ','O’','De','Fitz','Le ','Della '];
+const SURR=['Whiskers','Purrington','Fluffbottom','Snuggles','Pawsome','Tunafish','Mittens','Sprinkles','Meowington','Noodle','Biscuit','Fuzzypants','Nibbles','Wiggles','Pawpaw','Catnip','Butterbeans','Twinkletoes','Pounce','Scratchington','Furrball','Yarnsworth','Snoozles','Kibble','Pudding'];
+const SUF=['the Great','the Fluffy','the Brave','Junior','the Third','the Magnificent','of Snackland','the Sleepy','Esquire','the Wiggly','the Hungry','the Fabulous'];
+function makeName(){let n;do{const b=pick(BASE),r=Math.random();
+  n=r<.22?b:r<.48?pick(PRE)+' '+b:r<.7?b+' '+pick(SURP)+pick(SURR):r<.86?pick(PRE)+' '+b+' '+pick(SURP)+pick(SURR):b+' '+pick(SUF)}while(n.length>28);return n}
+
+const S={fur:'orange',name:'',it:{},tab:'hat',judges:null,needNew:true,round:0,bowl:[],method:null,kstate:'mix',wins:0,screen:'cat',maze:null,busy:false};
+const nm=()=>S.name||'your cat';
+const furOf=()=>FURS[S.fur];
+
+function makeJudges(prev){let J;do{const hates=shuffle(HATE_POOL.slice()).slice(0,3),pool=LIKE_POOL.filter(t=>!hates.includes(t)),safe=pick(METHODS);
+    J=hates.map(h=>{const mHate=pick(METHODS.filter(m=>m!==safe)),mLove=pick(METHODS.filter(m=>m!==mHate));return{likes:shuffle(pool.slice()).slice(0,2),hate:h,mLove,mHate}})}
+  while(prev&&JSON.stringify(J)===JSON.stringify(prev));return J}
+function dishTraits(b){const s=new Set();b.forEach(id=>IB[id].t.forEach(t=>s.add(t)));return s}
+function verdict(c,tr,m){const silly=tr.has('silly')?'Hee hee, yarn! ':'';
+  if(tr.has(c.hate))return{v:'bleh',why:HATE_LINE[c.hate]};
+  if(m===c.mHate)return{v:'bleh',why:`Bleh! I don't like ${MW[m]} food!`};
+  const l=c.likes.filter(t=>tr.has(t)),fav=m===c.mLove;
+  if(l.length&&fav)return{v:'love',why:`${silly}Mmm, ${TR[l[0]][0]}, and ${MW[m]}! Purr-fect!`};
+  if(l.length)return{v:'love',why:`${silly}Mmm, ${TR[l[0]][0]}! Purr-fect!`};
+  if(fav)return{v:'love',why:`${silly}Ooh, ${MW[m]}! My favourite way! Purr-fect!`};
+  return{v:'okay',why:`${silly}Hmm, it's okay. I wish it had ${TR[c.likes[0]][0]}.`}}
+function newRound(){S.round++;S.judges=makeJudges(S.judges);S.needNew=false;S.bowl=[];S.method=null;S.kstate='mix';SFX.meow();show('judges')}
+function isWin(res){return res.filter(r=>r.v==='love').length>=2&&!res.some(r=>r.v==='bleh')}
+
+/* ---------- screens ---------- */
+function show(id){clearGhosts();S.screen=id;$$('.screen').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));window.scrollTo({top:0,behavior:'smooth'});
+  ({cat:enterCat,dress:enterDress,judges:enterJudges,kitchen:enterKitchen,maze:enterMaze,win:enterWin,fish:enterFish}[id]||(()=>{}))();}
+
+function wiggle(el){el.classList.remove('wig');void el.offsetWidth;el.classList.add('wig')}
+function drawMain(sel,o){const el=$(sel);el.innerHTML=catSVG(furOf(),S.it,o);return el}
+
+/* 1: cat */
+function enterCat(){drawMain('#catBig');$('#furs').innerHTML=Object.entries(FURS).map(([k,f])=>`<button class="btn tile${k===S.fur?' sel':''}" data-fur="${k}" aria-pressed="${k===S.fur}">${catSVG(f,{},{vb:'36 12 128 136'})}<span class="lbl">${f.n}</span></button>`).join('');$('#name').value=S.name}
+$('#furs').addEventListener('click',e=>{const b=e.target.closest('[data-fur]');if(!b)return;S.fur=b.dataset.fur;SFX.meow();enterCat();wiggle($('#catBig'));});
+$('#dice').addEventListener('click',()=>{let n;do n=makeName();while(n===S.name);S.name=n;$('#name').value=n;SFX.pop();});
+$('#name').addEventListener('input',e=>{S.name=e.target.value.trim()});
+$('#toDress').addEventListener('click',()=>{ac();if(!S.name){S.name=makeName();$('#name').value=S.name}SFX.meow();show('dress')});
+
+/* 2: dress */
+function enterDress(){$('#dressTitle').textContent=`Dress up ${nm()}!`;drawMain('#catDress');
+  $('#tabs').innerHTML=WARD.map(w=>`<button class="btn tab${w.k===S.tab?' sel':''}" data-tab="${w.k}">${w.n}${S.it[w.k]?' ✓':''}</button>`).join('');
+  const w=WARD.find(w=>w.k===S.tab);
+  $('#items').innerHTML=w.items.map(([id,n])=>`<button class="btn tile${S.it[w.k]===id?' sel':''}" data-item="${id}" aria-pressed="${S.it[w.k]===id}">${catSVG(furOf(),{[w.k]:id},{vb:w.vb})}<span class="lbl">${n}</span></button>`).join('');
+  const c=Object.keys(S.it).length;$('#toJudges').hidden=c<2;$('#dressHint').textContent=c<2?`Pick ${2-c} more thing${c===1?'':'s'} to wear`:'Looking good! Add more, or go bake!'}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;S.tab=b.dataset.tab;SFX.pop();enterDress();});
+$('#items').addEventListener('click',e=>{const b=e.target.closest('[data-item]');if(!b)return;const k=S.tab,id=b.dataset.item,was=S.it[k]===id;if(was)delete S.it[k];else S.it[k]=id;was?SFX.pop():SFX.ding();enterDress();wiggle($('#catDress'))});
+$('#toJudges').addEventListener('click',()=>{if(S.needNew){S.round++;S.judges=makeJudges(S.judges);S.needNew=false}SFX.meow();show('judges')});
+
+/* 3: judges */
+function clueHTML(i){const c=S.judges[i];return `<div class="clue"><div class="cl fd"><small>Food</small><div><span aria-label="Loves"><i class="emo">❤️</i>${c.likes.map(t=>ic(TR[t][1])).join('')}</span><span class="no" aria-label="Hates"><i class="emo">🚫</i>${ic(TR[c.hate][1])}</span></div></div><div class="cl ckg"><small>Cooking</small><div><span aria-label="Loves"><i class="emo">❤️</i>${MICON[c.mLove]}</span><span class="no" aria-label="Hates"><i class="emo">🚫</i>${MICON[c.mHate]}</span></div></div></div>`}
+function judgeCard(i,o){o=o||{};const J=JUDGES[i];
+  return `<div class="judge" data-j="${i}"><div class="jcat">${catSVG(J.fur,J.it,{mood:o.mood})}</div><b class="jn">${J.n}</b>${o.noClue?'':clueHTML(i)}</div>`}
+function enterJudges(){$('#judgesMeet').innerHTML=[0,1,2].map(i=>judgeCard(i,{noClue:true})).join('');$('#cluesMeet').innerHTML=[0,1,2].map(clueHTML).join('')}
+$('#toKitchen').addEventListener('click',()=>{S.bowl=[];S.method=null;S.kstate='mix';SFX.pop();show('kitchen')});
+
+/* 4: kitchen */
+const BOWL='<svg viewBox="0 0 200 110" aria-hidden="true"><ellipse cx="100" cy="24" rx="92" ry="18" fill="#bfe1fb" stroke="#5b9fd6" stroke-width="3"/><ellipse cx="100" cy="26" rx="80" ry="12" fill="#e9d3b6"/><path d="M8 24 Q12 104 100 106 Q188 104 192 24 Q190 44 100 46 Q10 44 8 24Z" fill="#8fc9f5" stroke="#5b9fd6" stroke-width="3"/><path d="M30 62 Q100 84 170 62" stroke="#fff" stroke-width="6" fill="none" opacity=".55" stroke-linecap="round"/><path d="M60 80 l4 -6 l4 6 M100 88 l4 -6 l4 6 M140 80 l4 -6 l4 6" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/></svg>';
+function enterKitchen(){$('#judgesStrip').innerHTML=[0,1,2].map(i=>judgeCard(i)).join('');renderKitchen()}
+function renderKitchen(){const k=$('#kstage'),st=S.kstate;
+  if(st==='mix'){const n=S.bowl.length;
+    k.innerHTML=`<div class="kcat">${catSVG(furOf(),S.it,{mood:n?'happy':''})}</div><div class="bowlz" id="bowl"><div class="ring">${S.bowl.map((id,i)=>{const a=i/Math.max(n,1)*Math.PI*2;return `<span style="transform:translate(${(Math.cos(a)*58).toFixed(0)}px,${(Math.sin(a)*16).toFixed(0)}px)">${ic(IB[id].e)}</span>`}).join('')}</div>${BOWL}</div><div class="inbowl">${n?S.bowl.map(id=>`<button class="btn chip" data-out="${id}" aria-label="Take out ${IB[id].n}">${ic(IB[id].e)} ✕</button>`).join(''):'<p class="hint">Tap or drag food into the bowl!</p>'}</div>`;
+    $('#shelf').innerHTML=ING.map(i=>`<button class="btn ing${S.bowl.includes(i.id)?' in':''}" data-ing="${i.id}" aria-pressed="${S.bowl.includes(i.id)}">${ic(i.e)}${i.n}</button>`).join('');
+    $$('#cook .ck').forEach(b=>b.disabled=n<3);$('#pcook').classList.toggle('off',n<3);
+    $('#goal').innerHTML=n<3?`Step 1: pick ${3-n} more food${3-n===1?'':'s'}`:n<5?'Add more food, or go to Step 2 and cook it!':'The bowl is full! Step 2: cook it!'}
+  else{$$('#cook .ck').forEach(b=>b.disabled=true);$$('#shelf .ing').forEach(b=>b.disabled=true)}}
+function toggleIng(id){if(S.kstate!=='mix')return;const i=S.bowl.indexOf(id);
+  if(i>=0){S.bowl.splice(i,1);SFX.pop();}
+  else{if(S.bowl.length>=5){SFX.boing();return}S.bowl.push(id);SFX.pop();}
+  renderKitchen()}
+/* tap or drag ingredients */
+let drag=null;
+function clearGhosts(){$$('.ghost').forEach(g=>g.remove());const bw=$('#bowl');if(bw)bw.classList.remove('hot');drag=null}
+$('#shelf').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-ing]');clearGhosts();if(!b||b.disabled||S.kstate!=='mix')return;drag={id:b.dataset.ing,x:e.clientX,y:e.clientY,g:null,pid:e.pointerId}});
+addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pid)return;if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>10){drag.g=document.createElement('div');drag.g.className='ghost';drag.g.innerHTML=ic(IB[drag.id].e);document.body.appendChild(drag.g)}
+  if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';const bw=$('#bowl');if(bw)bw.classList.toggle('hot',overBowl(e))}});
+function overBowl(e){const bw=$('#bowl');if(!bw)return false;const r=bw.getBoundingClientRect();return e.clientX>r.left-30&&e.clientX<r.right+30&&e.clientY>r.top-90&&e.clientY<r.bottom+20}
+addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.pid)return;const d=drag,over=d.g&&overBowl(e),onBtn=!d.g&&e.target.closest&&e.target.closest(`[data-ing="${d.id}"]`);clearGhosts();
+  if(S.screen!=='kitchen'||S.kstate!=='mix')return;if(over&&!S.bowl.includes(d.id))toggleIng(d.id);else if(onBtn)toggleIng(d.id)});
+addEventListener('pointercancel',clearGhosts);addEventListener('blur',clearGhosts);document.addEventListener('visibilitychange',clearGhosts);
+$('#shelf').addEventListener('click',e=>{if(e.detail!==0)return;const b=e.target.closest('[data-ing]');if(b)toggleIng(b.dataset.ing)});
+$('#kstage').addEventListener('click',e=>{const b=e.target.closest('[data-out]');if(b)toggleIng(b.dataset.out);const s=e.target.closest('#serve');if(s)serve();const r=e.target.closest('#remix');if(r){S.bowl=[];S.kstate='mix';S.method=null;SFX.pop();renderKitchen();$$('#shelf .ing').forEach(b=>b.disabled=false)}});
+
+const APP={
+  bake:'<svg viewBox="0 0 200 170"><rect x="20" y="14" width="160" height="146" rx="18" fill="#f3e8fa" stroke="#8e7aa8" stroke-width="4"/><circle cx="52" cy="34" r="7" fill="#8e7aa8"/><circle cx="76" cy="34" r="7" fill="#8e7aa8"/><rect x="120" y="28" width="44" height="12" rx="6" fill="#ffd0dc"/><rect x="38" y="54" width="124" height="88" rx="12" fill="#5b3b2f"/><rect x="44" y="60" width="112" height="76" rx="9" fill="#ffb347" class="glow"/><path d="M62 118 h76" stroke="#7a4a26" stroke-width="4"/><path d="M76 116 Q78 92 100 92 Q122 92 124 116Z" fill="#ffd3a6" stroke="#c98a4f" stroke-width="3"/></svg>',
+  fry:'<svg viewBox="0 0 200 170"><path d="M150 112 L196 92" stroke="#5a4a6a" stroke-width="12" stroke-linecap="round"/><ellipse cx="90" cy="116" rx="78" ry="26" fill="#4a4258"/><ellipse cx="90" cy="110" rx="68" ry="18" fill="#f1c45a"/><circle cx="70" cy="108" r="10" fill="#e9a63b"/><circle cx="104" cy="112" r="11" fill="#e9a63b"/><circle cx="88" cy="102" r="8" fill="#e9a63b"/><g fill="#fff" opacity=".85"><circle class="fz" cx="56" cy="96" r="4"/><circle class="fz" cx="92" cy="90" r="5" style="animation-delay:.3s"/><circle class="fz" cx="122" cy="96" r="4" style="animation-delay:.6s"/><circle class="fz" cx="74" cy="88" r="3" style="animation-delay:.45s"/></g><path d="M40 160 q10 -14 0 -26 M100 160 q10 -14 0 -26 M150 158 q10 -14 0 -26" stroke="#ff6f3c" stroke-width="7" fill="none" stroke-linecap="round" class="glow"/></svg>',
+  micro:'<svg viewBox="0 0 200 170"><rect x="10" y="24" width="180" height="122" rx="16" fill="#e9eef7" stroke="#7d8aa8" stroke-width="4"/><rect x="24" y="38" width="118" height="94" rx="10" fill="#fff3b0" class="glow"/><ellipse class="spin" cx="83" cy="112" rx="40" ry="8" fill="#d6dbe8"/><path class="spin" d="M66 106 Q83 82 100 106 Z" fill="#ffd6e6"/><rect x="152" y="40" width="28" height="16" rx="3" fill="#2b2233"/><text x="166" y="52" font-size="11" fill="#7cff9a" text-anchor="middle" font-family="monospace">0:03</text><circle cx="166" cy="76" r="7" fill="#9aa6c4"/><circle cx="166" cy="100" r="7" fill="#9aa6c4"/><rect x="154" y="116" width="24" height="10" rx="5" fill="#ff8fab"/></svg>'
+};
+const VERB={bake:'Baking',fry:'Frying',micro:'Microwaving'};
+function sprG(x,y){return `<g transform="translate(${x-12} ${y-12}) scale(.6)">${SPR.replace('class="ico" ','')}</g>`.replace('<svg ','<svg width="40" height="40" ')}
+function dishSVG(b,m){const es=b.map(id=>IB[id]),ice=b.includes('icecream');
+  const top=(cx,cy,sz,sp,tilt)=>es.map((e,i)=>{const a=i/es.length*Math.PI*2-.5,X=cx+Math.cos(a)*sp,Y=cy+Math.sin(a)*sp*.22;return e.id==='sprinkles'?sprG(X,Y):`<text x="${X.toFixed(0)}" y="${Y.toFixed(0)}" font-size="${sz}" text-anchor="middle" dominant-baseline="middle"${tilt?` transform="rotate(${(i%2?1:-1)*tilt} ${X.toFixed(0)} ${Y.toFixed(0)})"`:''}>${e.e}</text>`}).join('');
+  let d='<svg viewBox="0 0 200 160" class="dish" aria-hidden="true"><ellipse cx="100" cy="140" rx="88" ry="15" fill="#fff" stroke="#d9cbe6" stroke-width="3"/><ellipse cx="100" cy="138" rx="64" ry="8" fill="#f3ecf8"/>';
+  if(m==='bake')d+='<path d="M38 132 V84 Q38 70 52 70 H148 Q162 70 162 84 V132 Z" fill="#ffd3a6" stroke="#d99a5f" stroke-width="3"/><path d="M40 104 H160" stroke="#f7a8c0" stroke-width="8"/><path d="M38 86 Q38 68 56 68 H144 Q162 68 162 86 Q156 102 148 90 Q140 106 130 92 Q120 108 110 92 Q100 108 90 92 Q80 108 70 92 Q60 106 52 90 Q44 102 38 86Z" fill="#fff4fb" stroke="#f0c6dc" stroke-width="3"/><rect x="96" y="26" width="8" height="26" rx="3" fill="#7ab8f5"/><path d="M100 10 q8 10 0 16 q-8 -6 0 -16Z" fill="#ffb347"/>'+top(100,60,22,40);
+  else if(m==='fry'){[[62,118],[100,122],[138,118],[80,100],[120,100]].forEach(([x,y])=>d+=`<ellipse cx="${x}" cy="${y}" rx="22" ry="16" fill="#f0b04a" stroke="#c98420" stroke-width="3"/><circle cx="${x-7}" cy="${y-4}" r="2.5" fill="#c98420"/><circle cx="${x+6}" cy="${y+3}" r="2.5" fill="#c98420"/>`);d+=top(100,78,20,46,20)}
+  else{d+=`<path d="M26 134 Q18 108 48 110 Q56 86 88 98 Q112 78 134 100 Q170 92 174 120 Q182 136 150 136 Z" fill="${ice?'#ffd6e6':'#eadbc4'}" stroke="${ice?'#f29bbd':'#c9b08c'}" stroke-width="3"/><path d="M58 132 q3 12 0 14 M128 134 q3 10 0 12" stroke="${ice?'#f29bbd':'#c9b08c'}" stroke-width="5" stroke-linecap="round"/><path class="steam" d="M78 66 q-8 -10 0 -20 q8 -10 0 -20 M118 70 q-8 -10 0 -20 q8 -10 0 -20" stroke="#b9b0c8" stroke-width="4" fill="none" stroke-linecap="round"/>`+top(100,110,20,44,35)}
+  return d+'</svg>'}
+function dishName(b,m){const main=IB[b[0]].s;let n;if(m==='bake')n=`Fluffy ${main} Cake`;else if(m==='fry')n=`Crunchy ${main} Fritters`;else n=b.includes('icecream')?'Melty Ice Cream Puddle':`Soggy ${main} Blob`;return n+(b.includes('yarn')&&b[0]!=='yarn'?' (with yarn!)':'')}
+$('#cook').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled||S.kstate!=='mix'||S.bowl.length<3)return;cook(b.dataset.m)});
+function cook(m){S.method=m;S.kstate='cooking';renderKitchen();$('#kstage').innerHTML=`<div class="dishbox"><div class="app">${APP[m]}</div><h2>${VERB[m]}…</h2></div>`;
+  ({bake:()=>SFX.oven(),fry:()=>SFX.sizzle(),micro:()=>SFX.hum()})[m]();
+  setTimeout(()=>{SFX.ding();S.kstate='done';S.dishName=dishName(S.bowl,m);
+    $('#kstage').innerHTML=`<div class="dishbox">${dishSVG(S.bowl,m)}<h2>${S.dishName}!</h2><div class="row"><button class="btn go" id="serve">Serve it! <span class="emo">➜</span></button><button class="btn" id="remix">Start the bowl again</button></div></div>`;
+    },T(2600))}
+
+/* 5: judging */
+function serve(){if(S.busy)return;S.busy=true;show('judging',true);
+  $('#judgingTitle').textContent='The judges are tasting…';$('#verdict').innerHTML='';$('#score').innerHTML='';
+  $('#judgesTaste').innerHTML=[0,1,2].map(i=>judgeCard(i,{noClue:true})).join('');$('#plate').innerHTML=dishSVG(S.bowl,S.method);
+  const tr=dishTraits(S.bowl,S.method),res=S.judges.map(c=>verdict(c,tr,S.method));S.last=res;
+  let i=0;const next=()=>{if(i>=3)return finish(res);const r=res[i],el=$(`#judgesTaste [data-j="${i}"]`);el.classList.add('tasting');
+    setTimeout(()=>{el.classList.remove('tasting');const mood=r.v==='love'?'happy':r.v==='okay'?'meh':'yuck';el.querySelector('.jcat').innerHTML=catSVG(JUDGES[i].fur,JUDGES[i].it,{mood});if(r.v==='bleh')el.classList.add('bleh');
+      el.insertAdjacentHTML('afterbegin',`<div class="jb">${r.v==='love'?'😻':r.v==='okay'?'😐':'🙀'} ${r.why}</div>`);
+      $('#score').insertAdjacentHTML('beforeend',`<span class="emo">${r.v==='love'?'😻':r.v==='okay'?'😐':'🙀'}</span>`);
+      (r.v==='love'?SFX.yum:r.v==='okay'?SFX.meh:SFX.squelch)();i++;setTimeout(next,T(1900))},T(1000))};
+  setTimeout(next,T(1500))}
+function finish(res){S.busy=false;const win=isWin(res);
+  if(win){$('#judgingTitle').textContent='The judges LOVE it!';SFX.cheer();$('#verdict').innerHTML=`<div class="verdict"><h2>${nm()} wins!</h2><button class="btn go" id="getTrophy">Get your trophy! <span class="emo">🏆</span></button></div>`;}
+  else{const bleh=res.some(r=>r.v==='bleh');$('#judgingTitle').textContent='Oh no! To the MAZE!';SFX.boing();
+    $('#verdict').innerHTML=`<div class="verdict"><h2>Oh no!</h2><p class="hint" style="font-size:19px">${bleh?'Somebody said bleh!':'Only '+res.filter(r=>r.v==='love').length+' judge'+(res.filter(r=>r.v==='love').length===1?'':'s')+' purred. You need 2!'}</p><button class="btn go" id="toMaze">Off to the maze! <span class="emo">🌀</span></button></div>`;
+    }}
+$('#verdict').addEventListener('click',e=>{if(e.target.closest('#getTrophy')){S.wins++;$('#wins').textContent=S.wins;S.needNew=true;show('win')}if(e.target.closest('#toMaze'))swoosh()});
+function swoosh(){const w=document.createElement('div');w.className='swoosh';w.innerHTML=`<b>To the MAZE!</b><div>${catSVG(furOf(),S.it,{mood:'happy'})}</div>`;document.body.appendChild(w);SFX.whoosh();setTimeout(()=>{w.remove();show('maze')},T(1400))}
+
+/* 6: maze */
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+function makeMaze(C,R){const g=[];for(let y=0;y<R;y++)for(let x=0;x<C;x++)g.push({x,y,w:[1,1,1,1],v:0});const at=(x,y)=>g[y*C+x];const st=[at(0,0)];at(0,0).v=1;
+  while(st.length){const c=st[st.length-1],nb=[];DIRS.forEach((d,i)=>{const nx=c.x+d[0],ny=c.y+d[1];if(nx>=0&&ny>=0&&nx<C&&ny<R&&!at(nx,ny).v)nb.push([i,at(nx,ny)])});
+    if(!nb.length){st.pop();continue}const [i,n]=nb[Math.random()*nb.length|0];c.w[i]=0;n.w[(i+2)%4]=0;n.v=1;st.push(n)}
+  return{C,R,g,at}}
+function bfs(M,sx,sy){const prev=new Map(),q=[[sx,sy]],key=(x,y)=>y*M.C+x;prev.set(key(sx,sy),null);
+  while(q.length){const [x,y]=q.shift();if(x===M.C-1&&y===M.R-1)break;const c=M.at(x,y);DIRS.forEach((d,i)=>{if(c.w[i])return;const nx=x+d[0],ny=y+d[1],k=key(nx,ny);if(!prev.has(k)){prev.set(k,[x,y]);q.push([nx,ny])}})}
+  const path=[];let cur=[M.C-1,M.R-1];while(cur){path.unshift({x:cur[0],y:cur[1]});cur=prev.get(key(cur[0],cur[1]))}return path}
+function isDark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function enterMaze(){$('#mazeTitle').textContent=`Help ${nm()} find the way!`;const box=$('#mzbox');box.querySelector('.mzdone')?.remove();
+  const W=$('#mzwrap').clientWidth||600,H=Math.min(innerHeight*.6,620);let C=11,R=11;if(W>H*1.25){C=15;R=10}else if(H>W*1.2){C=9;R=13}
+  const M=makeMaze(C,R);Object.assign(M,{x:0,y:0,moving:false,done:false,help:null,got:0});
+  const cells=shuffle(M.g.filter(c=>!(c.x===0&&c.y===0)&&!(c.x===C-1&&c.y===R-1)&&(c.x+c.y)>2)).slice(0,5);M.fish=cells.map(c=>({x:c.x,y:c.y,got:false}));
+  S.maze=M;$('#mzcat').innerHTML=catSVG(furOf(),S.it,{vb:'-10 -24 220 280'});$('#fishN').textContent='0';$('#helpBtn').disabled=false;sizeMaze()}
+function sizeMaze(){const M=S.maze;if(!M)return;const W=$('#mzwrap').clientWidth||600,H=Math.min(innerHeight*.6,620);M.cs=Math.max(22,Math.floor(Math.min((W-16)/M.C,(H-16)/M.R)));M.pad=Math.max(5,Math.round(M.cs*.12));drawMaze();placeCat(true)}
+function drawMaze(){const M=S.maze;if(!M)return;const cv=$('#mz'),s=M.cs,p=M.pad,dpr=window.devicePixelRatio||1,Wd=M.C*s+p*2,Ht=M.R*s+p*2,dk=isDark();
+  cv.width=Wd*dpr;cv.height=Ht*dpr;cv.style.width=Wd+'px';cv.style.height=Ht+'px';const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  x.fillStyle=dk?'#24433a':'#dff5e9';x.fillRect(0,0,Wd,Ht);
+  x.fillStyle=dk?'#2c5146':'#cdeedd';for(let i=0;i<M.C*M.R/3;i++){const gx=(i*73%M.C)*s+p+s*.3,gy=(i*37%M.R)*s+p+s*.6;x.beginPath();x.arc(gx,gy,s*.06,0,7);x.fill()}
+  x.fillStyle=dk?'#5a3b4a':'#ffe0ea';x.beginPath();x.arc(p+s/2,p+s/2,s*.42,0,7);x.fill();
+  if(M.help){x.strokeStyle='rgba(255,200,60,.85)';x.lineWidth=s*.34;x.lineCap=x.lineJoin='round';x.beginPath();M.help.forEach((c,i)=>{const px=p+c.x*s+s/2,py=p+c.y*s+s/2;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+  const ex=p+(M.C-1)*s,ey=p+(M.R-1)*s;x.fillStyle='#c57b45';x.strokeStyle='#7a4a26';x.lineWidth=Math.max(2,s*.06);x.beginPath();x.moveTo(ex+s*.22,ey+s*.92);x.lineTo(ex+s*.22,ey+s*.4);x.arc(ex+s/2,ey+s*.4,s*.28,Math.PI,0);x.lineTo(ex+s*.78,ey+s*.92);x.closePath();x.fill();x.stroke();x.fillStyle='#ffd24a';x.beginPath();x.arc(ex+s*.66,ey+s*.62,s*.05,0,7);x.fill();
+  x.font=`${Math.round(s*.58)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;x.textAlign='center';x.textBaseline='middle';M.fish.forEach(f=>{if(!f.got)x.fillText('🐟',p+f.x*s+s/2,p+f.y*s+s/2+1)});
+  const lw=Math.max(5,s*.2);x.lineCap='round';
+  const walls=()=>{x.beginPath();M.g.forEach(c=>{const X=p+c.x*s,Y=p+c.y*s;if(c.w[0]){x.moveTo(X,Y);x.lineTo(X+s,Y)}if(c.w[3]){x.moveTo(X,Y);x.lineTo(X,Y+s)}if(c.x===M.C-1&&c.w[1]){x.moveTo(X+s,Y);x.lineTo(X+s,Y+s)}if(c.y===M.R-1&&c.w[2]){x.moveTo(X,Y+s);x.lineTo(X+s,Y+s)}});x.stroke()};
+  x.strokeStyle=dk?'#173a2f':'#3f9a6d';x.lineWidth=lw;walls();x.strokeStyle=dk?'#2f7a5a':'#6cc495';x.lineWidth=lw*.45;walls()}
+function placeCat(instant){const M=S.maze,el=$('#mzcat'),s=M.cs;el.style.width=s+'px';el.style.height=s+'px';if(instant){el.style.transition='none';requestAnimationFrame(()=>el.style.transition='')}el.style.transform=`translate(${M.pad+M.x*s}px,${M.pad+M.y*s}px)`}
+function mzMove(d){const M=S.maze;if(!M||M.done||S.screen!=='maze')return;
+  if(M.moving){M.stop=true;return}
+  if(M.at(M.x,M.y).w[d]){SFX.boing();const b=$('#mzbox');b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump');return}
+  M.moving=true;M.stop=false;
+  const stepOnce=()=>{if(M.stop||S.maze!==M||S.screen!=='maze'){M.moving=false;M.stop=false;return}
+    M.x+=DIRS[d][0];M.y+=DIRS[d][1];placeCat();SFX.step();
+    const f=M.fish.find(f=>!f.got&&f.x===M.x&&f.y===M.y);if(f){f.got=true;M.got++;$('#fishN').textContent=M.got;SFX.yum();drawMaze()}
+    if(M.x===M.C-1&&M.y===M.R-1){M.moving=false;mzWin();return}
+    if(M.at(M.x,M.y).w[d]){M.moving=false;return}
+    setTimeout(stepOnce,T(150))};
+  stepOnce()}
+function mzWin(){const M=S.maze;M.done=true;M.help=null;drawMaze();SFX.cheer();confetti();
+  $('#mzbox').insertAdjacentHTML('beforeend',`<div class="mzdone"><h2>You made it!</h2><p class="hint" style="font-size:19px">${M.got} fish treat${M.got===1?'':'s'} collected <span class="emo">🐟</span></p><div class="row"><button class="btn go" id="backKitchen">Back to baking! <span class="emo">👩‍🍳</span></button><button class="btn" id="goFish">Go fishing! <span class="emo">🎣</span></button></div></div>`);
+  }
+$('#mzbox').addEventListener('click',e=>{if(e.target.closest('#goFish')){show('fish');return}if(e.target.closest('#backKitchen'))newRound()});
+$('#pad').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){ac();mzMove(+b.dataset.d)}});
+addEventListener('keydown',e=>{if(S.screen!=='maze'||e.repeat)return;const k={ArrowUp:0,ArrowRight:1,ArrowDown:2,ArrowLeft:3,w:0,d:1,s:2,a:3}[e.key];if(k!==undefined){e.preventDefault();ac();mzMove(k)}});
+let sw=null;$('#mzwrap').addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY}});
+$('#mzwrap').addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24){if(S.maze&&S.maze.moving)S.maze.stop=true;return}ac();mzMove(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))});
+$('#helpBtn').addEventListener('click',()=>{const M=S.maze;if(!M||M.done)return;M.help=bfs(M,M.x,M.y);drawMaze();SFX.ding();$('#helpBtn').disabled=true;setTimeout(()=>{if(S.maze===M){M.help=null;drawMaze();$('#helpBtn').disabled=false}},3000)});
+const mazeObs=new ResizeObserver(()=>{if(S.screen==='maze'&&S.maze)sizeMaze()});mazeObs.observe($('#mzwrap'));
+
+$$('#cook .ck').forEach(b=>b.insertAdjacentHTML('afterbegin',MICON[b.dataset.m]));
+/* ---------- level: gone fishing ---------- */
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const FT=[
+  {id:'minnow',n:'Minnow',p:10,len:.05,h:.42,v:.05,w:26,c:'#9fc4e0',c2:'#eef6fc',pat:'belly'},
+  {id:'stripy',n:'Stripy fish',p:15,len:.06,h:.52,v:.06,w:20,c:'#ff9a3c',c2:'#ffffff',pat:'stripes'},
+  {id:'sunny',n:'Sunny fish',p:20,len:.07,h:.62,v:.07,w:18,c:'#6fbf95',c2:'#ffd24a',pat:'belly'},
+  {id:'puffer',n:'Pufferfish',p:25,len:.07,h:.82,v:.065,w:10,c:'#f2cf6e',c2:'#fff4d1',pat:'spikes'},
+  {id:'salmon',n:'Sockeye salmon',p:40,len:.11,h:.34,v:.11,w:10,c:'#e5484d',c2:'#5f9e5a',pat:'salmon'},
+  {id:'tuna',n:'Tuna',p:60,len:.15,h:.38,v:.15,w:7,c:'#3d5a8a',c2:'#c9d6e8',pat:'belly'},
+  {id:'sword',n:'Swordfish',p:80,len:.17,h:.3,v:.19,w:4,c:'#5b7fb5',c2:'#dfe8f5',pat:'sword'},
+  {id:'gold',n:'Golden fish',p:100,len:.075,h:.5,v:.24,w:2,c:'#ffcc33',c2:'#fff3b0',pat:'gold'},
+  {id:'boot',n:'Old boot',p:0,len:.06,h:.9,v:.025,w:3,c:'#8a5a3a',c2:'#5e3b24',pat:'boot'}
+];
+const FTB=Object.fromEntries(FT.map(t=>[t.id,t]));
+const REEL=.75,DROP=.35;
+const F={on:false,phase:'ready',t:60,score:0,caught:{},fish:[],cl:{x:0,y:0},tg:{x:0,y:0},hook:null,fx:[],bub:[],last:0,best:0,img:null,W:0,H:0,u:1,keys:{}};
+function fGeo(){const u=F.u;return{waterY:40*u,cyMin:24*u,cyMax:34*u,tipDX:12*u,tipDY:-17*u,L:46*u,xMin:13*u,xMax:F.W-14*u,bandTop:50*u,bandBot:66*u}}
+function fishTarget(){return Math.round(3+F.W/450)}
+function sizeFish(){const W=Math.max(300,Math.min($('#fwrap').clientWidth||600,1000)),H=Math.round(Math.min(Math.max(W*.66,360),Math.max(360,innerHeight*.7)));
+  if(F.W&&(F.W!==W||F.H!==H)){const sx=W/F.W,sy=H/F.H;F.fish.forEach(f=>{f.x*=sx;f.y0*=sy;f.y*=sy});F.cl.x*=sx;F.cl.y*=sy;F.tg.x*=sx;F.tg.y*=sy}
+  F.W=W;F.H=H;F.u=H/100;const cv=$('#fc'),dpr=window.devicePixelRatio||1;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cv.style.width=W+'px';cv.style.height=H+'px';F.ctx=cv.getContext('2d');F.ctx.setTransform(dpr,0,0,dpr,0,0)}
+function spawnFish(init){let r=Math.random()*FT.reduce((a,t)=>a+t.w,0),T=FT[0];for(const t of FT){r-=t.w;if(r<=0){T=t;break}}
+  const G=fGeo(),B=Math.max(F.W,F.H*1.3),len=T.len*B,h=len*T.h,dir=Math.random()<.5?1:-1,lo=G.bandTop+h/2,hi=Math.max(lo,G.bandBot-h/2),y0=lo+Math.random()*(hi-lo);
+  F.fish.push({T,len,h,dir,y0,y:y0,x:init?Math.random()*F.W:(dir>0?-len:F.W+len),v:T.v*F.W*(.85+Math.random()*.3),amp:F.u*(.4+Math.random()*.8),wob:1.5+Math.random()*2,ph:Math.random()*6})}
+function mouthOf(f){return f.T.pat==='boot'?{x:f.x,y:f.y}:{x:f.x+f.dir*(f.len*.5+F.u*.8),y:f.y+f.h*.08}}
+function biteR(f){return f.T.pat==='boot'?f.len*.45:F.u*1.6+f.len*.05}
+function hookPos(){const G=fGeo(),tx=F.cl.x+G.tipDX,ty=F.cl.y+G.tipDY,base=ty+G.L;if(!F.hook)return{x:tx,y:base};const t=F.hook.t,top=ty+F.u*3;
+  if(t<REEL){const k=t/REEL;return{x:tx,y:base+(top-base)*(k*k*(3-2*k))}}return{x:tx,y:top+(base-top)*Math.min(1,(t-REEL)/DROP)}}
+function enterFish(){sizeFish();const G=fGeo();Object.assign(F,{phase:'ready',score:0,caught:{},fish:[],fx:[],bub:[],hook:null,t:60,keys:{}});
+  F.cl={x:F.W*.42,y:(G.cyMin+G.cyMax)/2};F.tg={x:F.cl.x+G.tipDX,y:F.cl.y+G.tipDY+G.L};
+  for(let i=0;i<fishTarget();i++)spawnFish(true);
+  const svg=catSVG(furOf(),S.it,{vb:'0 -20 200 270'}).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="270" ');F.img=new Image();F.img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  fHud();const ov=$('#fover');ov.hidden=false;
+  ov.innerHTML=`<h2>Ready to fish, ${nm()}?</h2><p class="hint" style="font-size:19px">You have 60 seconds. Bigger fish = more points, but they swim faster!</p><div class="legend">${FT.map(t=>`<div><img src="${fishIcon(t.id)}" alt="">${t.p}</div>`).join('')}</div><button class="btn go" id="fGo">Start! <span class="emo">🎣</span></button>`;
+  if(!F.on){F.on=true;F.last=performance.now();requestAnimationFrame(fishLoop)}}
+function fHud(){const s=Math.ceil(F.t);$('#ftime').innerHTML=`<span class="emo">⏱️</span> ${s}`;$('#ftime').classList.toggle('low',F.phase==='play'&&s<=10);$('#fscore').innerHTML=`<span class="emo">⭐</span> ${F.score}`}
+function fishLoop(now){if(S.screen!=='fish'){F.on=false;return}const dt=Math.min(.05,(now-F.last)/1000)/SPEED;F.last=now;fishUpdate(Math.min(dt,.25));fishDraw(now/1000);requestAnimationFrame(fishLoop)}
+function fishUpdate(dt){const G=fGeo();
+  F.fish.forEach(f=>{f.x+=f.dir*f.v*dt;f.ph+=dt*f.wob;f.y=f.y0+Math.sin(f.ph)*f.amp});
+  F.fish=F.fish.filter(f=>f.dir>0?f.x<F.W+f.len:f.x>-f.len);while(F.fish.length<fishTarget())spawnFish(false);
+  if(Math.random()<dt*2.5)F.bub.push({x:Math.random()*F.W,y:F.H*.95,r:F.u*(.4+Math.random()*.8)});
+  F.bub.forEach(b=>{b.y-=F.u*9*dt;b.x+=Math.sin(b.y*.05)*.3});F.bub=F.bub.filter(b=>b.y>G.waterY+F.u);
+  F.fx.forEach(p=>{p.t+=dt;if(p.vy!==undefined){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=F.u*90*dt}});F.fx=F.fx.filter(p=>p.t<p.life);
+  if(F.phase!=='play')return;
+  const before=Math.ceil(F.t);F.t-=dt;const after=Math.ceil(Math.max(F.t,0));if(after!==before&&after<=10&&after>0)SFX.tick();
+  if(F.t<=0){F.t=0;fHud();fishEnd();return}
+  const kx=(F.keys.ArrowRight?1:0)-(F.keys.ArrowLeft?1:0),ky=(F.keys.ArrowDown?1:0)-(F.keys.ArrowUp?1:0);if(kx||ky){const k=Math.hypot(kx,ky);F.tg.x+=kx/k*F.u*60*dt;F.tg.y+=ky/k*F.u*60*dt}
+  F.tg.x=clamp(F.tg.x,G.xMin+G.tipDX,G.xMax+G.tipDX);F.tg.y=clamp(F.tg.y,G.cyMin+G.tipDY+G.L,G.cyMax+G.tipDY+G.L);
+  const dx=F.tg.x-G.tipDX-F.cl.x,dy=F.tg.y-G.tipDY-G.L-F.cl.y,dd=Math.hypot(dx,dy);if(dd>.3){const st=Math.min(dd,Math.min(F.u*70,dd*6)*dt);F.cl.x+=dx/dd*st;F.cl.y+=dy/dd*st}
+  if(F.hook){const H=F.hook;H.t+=dt;const hp=hookPos();if(!H.splash&&hp.y<G.waterY){H.splash=true;splash(hp.x,G.waterY);SFX.splash()}
+    if(!H.landed&&H.t>=REEL){H.landed=true;landFish(H.f)}if(H.t>=REEL+DROP)F.hook=null}
+  else{const hp=hookPos(),f=F.fish.find(f=>{const m=mouthOf(f);return Math.hypot(hp.x-m.x,hp.y-m.y)<biteR(f)});
+    if(f){F.fish.splice(F.fish.indexOf(f),1);F.hook={t:0,f,splash:false,landed:false};SFX.reel()}}
+  fHud()}
+function splash(x,y){for(let i=0;i<14;i++){const a=-Math.PI*(.15+Math.random()*.7);F.fx.push({x,y,vx:Math.cos(a)*F.u*(10+Math.random()*18),vy:Math.sin(a)*F.u*(18+Math.random()*20),t:0,life:.7,drop:true})}}
+function landFish(f){F.score+=f.T.p;F.caught[f.T.id]=(F.caught[f.T.id]||0)+1;const bx=F.cl.x-3*F.u,by=F.cl.y-22*F.u;
+  F.fx.push({x:bx,y:by,t:0,life:1.1,txt:f.T.p?`+${f.T.p}`:'A boot!',big:f.T.p>=60});
+  if(f.T.pat==='boot')SFX.boing();else if(f.T.p>=60){SFX.plop();SFX.cheer()}else{SFX.plop();SFX.yum()}fHud()}
+function fishEnd(){F.phase='over';F.hook=null;F.best=Math.max(F.best,F.score);SFX.ding();setTimeout(()=>SFX.cheer(),T(300));
+  const items=FT.filter(t=>F.caught[t.id]).map(t=>`<div><img src="${fishIcon(t.id)}" alt="">${t.n} ×${F.caught[t.id]}</div>`).join('');
+  const ov=$('#fover');ov.hidden=false;
+  ov.innerHTML=`<h2>Time's up!</h2><div class="big2"><span class="emo">⭐</span> ${F.score} points</div>${items?`<div class="catch">${items}</div>`:'<p class="hint" style="font-size:19px">No fish this time. They were sneaky! Try again!</p>'}<p class="hint">Best today: ${F.best}</p><div class="row"><button class="btn go" id="fAgain">Fish again <span class="emo">🎣</span></button><button class="btn" id="fBake">Back to baking <span class="emo">🧁</span></button></div>`}
+$('#fover').addEventListener('click',e=>{if(e.target.closest('#fGo')){ac();F.phase='play';F.t=60;$('#fover').hidden=true;SFX.ding();F.fx.push({x:F.W/2,y:F.H*.2,t:0,life:1,txt:'Go!',big:true});fHud()}
+  if(e.target.closest('#fAgain')){ac();enterFish()}
+  if(e.target.closest('#fBake'))newRound()});
+/* mouse: the hook goes where you point. touch: drag anywhere like a trackpad, so your finger never covers the hook */
+let fdrag=null;
+function fPoint(e){const r=$('#fc').getBoundingClientRect();F.tg.x=e.clientX-r.left;F.tg.y=e.clientY-r.top}
+$('#fc').addEventListener('pointerdown',e=>{ac();if(F.phase!=='play')return;if(e.pointerType==='mouse')fPoint(e);else fdrag={id:e.pointerId,x:e.clientX,y:e.clientY}});
+$('#fc').addEventListener('pointermove',e=>{if(F.phase!=='play')return;if(e.pointerType==='mouse'){fPoint(e);return}if(!fdrag||fdrag.id!==e.pointerId)return;
+  const r=$('#fc').getBoundingClientRect(),k=F.W/r.width;F.tg.x+=(e.clientX-fdrag.x)*k;F.tg.y+=(e.clientY-fdrag.y)*k;fdrag.x=e.clientX;fdrag.y=e.clientY;
+  const G=fGeo();F.tg.x=clamp(F.tg.x,G.xMin+G.tipDX,G.xMax+G.tipDX);F.tg.y=clamp(F.tg.y,G.cyMin+G.tipDY+G.L,G.cyMax+G.tipDY+G.L)});
+['pointerup','pointercancel'].forEach(t=>$('#fc').addEventListener(t,e=>{if(fdrag&&fdrag.id===e.pointerId)fdrag=null}));
+addEventListener('keydown',e=>{if(S.screen==='fish'&&e.key.startsWith('Arrow')){e.preventDefault();F.keys[e.key]=true}});
+addEventListener('keyup',e=>{if(e.key.startsWith('Arrow'))F.keys[e.key]=false});
+const fishObs=new ResizeObserver(()=>{if(S.screen==='fish'&&F.ctx)sizeFish()});fishObs.observe($('#fwrap'));
+$('#winFish').addEventListener('click',()=>{SFX.pop();show('fish')});
+
+/* fish drawing */
+function drawFishC(c,f,t){const T=f.T,L=f.len,h=f.h;c.save();c.translate(f.x,f.y);if(f.rot)c.rotate(f.rot);c.scale(f.dir,1);
+  if(T.pat==='boot'){c.rotate(Math.sin(t+f.ph)*.15);c.fillStyle=T.c;c.strokeStyle=T.c2;c.lineWidth=Math.max(1.5,L*.04);c.beginPath();c.moveTo(-L*.22,-h*.5);c.lineTo(L*.08,-h*.5);c.lineTo(L*.08,0);c.quadraticCurveTo(L*.48,-h*.02,L*.5,h*.3);c.lineTo(L*.5,h*.42);c.lineTo(-L*.22,h*.42);c.closePath();c.fill();c.stroke();
+    c.fillStyle=T.c2;c.fillRect(-L*.24,h*.36,L*.76,h*.12);c.strokeStyle='#e8d5b0';c.lineWidth=Math.max(1,L*.025);c.beginPath();for(let i=0;i<3;i++){c.moveTo(-L*.02,-h*.38+i*h*.14);c.lineTo(L*.1,-h*.32+i*h*.14)}c.stroke();c.restore();return}
+  const flap=Math.sin(t*10+f.ph*3)*.22,sw=T.pat==='sword',bx=sw?-L*.05:L*.08,rx=sw?L*.25:L*.38,tailX=bx-rx+L*.04;
+  if(T.pat==='spikes'){c.fillStyle='#c9a13e';for(let i=0;i<14;i++){const a=i/14*Math.PI*2,px=bx+Math.cos(a)*rx,py=Math.sin(a)*h/2;c.beginPath();c.moveTo(px+Math.cos(a+.25)*-L*.03,py+Math.sin(a+.25)*-L*.03);c.lineTo(px+Math.cos(a)*L*.08,py+Math.sin(a)*L*.08);c.lineTo(px+Math.cos(a-.25)*-L*.03,py+Math.sin(a-.25)*-L*.03);c.fill()}}
+  c.fillStyle=T.pat==='salmon'?'#4f8a4b':T.c;c.beginPath();c.moveTo(tailX,0);c.lineTo(-L*.5,-h*(.45+flap));c.lineTo(-L*.42,0);c.lineTo(-L*.5,h*(.45-flap));c.closePath();c.fill();
+  if(sw){c.fillStyle='#3f5f92';c.beginPath();c.moveTo(bx+rx*.75,-h*.1);c.lineTo(L*.5,-h*.02);c.lineTo(bx+rx*.75,h*.12);c.closePath();c.fill()}
+  c.fillStyle=T.pat==='gold'?'#e9a91a':'rgba(0,0,0,.18)';c.beginPath();c.moveTo(bx-rx*.35,-h*.4);c.quadraticCurveTo(bx-rx*.05,-h*(sw?1.15:.85),bx+rx*.3,-h*.42);c.fill();
+  if(T.pat!=='gold'){c.fillStyle=T.c;c.beginPath();c.moveTo(bx-rx*.35,-h*.4);c.quadraticCurveTo(bx-rx*.05,-h*(sw?1.1:.8),bx+rx*.28,-h*.44);c.globalAlpha=.85;c.fill();c.globalAlpha=1}
+  let fill=T.c;if(T.pat==='gold'){const g=c.createLinearGradient(bx,-h/2,bx,h/2);g.addColorStop(0,'#fff1a8');g.addColorStop(.5,'#ffcc33');g.addColorStop(1,'#e59c12');fill=g}
+  c.fillStyle=fill;c.beginPath();c.ellipse(bx,0,rx,h/2,0,0,7);c.fill();
+  c.save();c.beginPath();c.ellipse(bx,0,rx,h/2,0,0,7);c.clip();
+  if(T.pat==='belly'||sw||T.pat==='spikes'){c.fillStyle=T.c2;c.fillRect(bx-rx,h*.1,rx*2,h)}
+  if(T.pat==='salmon'){c.fillStyle=T.c2;c.fillRect(bx+rx*.42,-h,rx,h*2);c.fillStyle='rgba(255,255,255,.25)';c.fillRect(bx-rx,h*.18,rx*2,h)}
+  if(T.pat==='stripes'){c.fillStyle='#fff';c.strokeStyle='#3b2d52';c.lineWidth=Math.max(1,L*.02);[bx-rx*.45,bx+rx*.25].forEach(x=>{c.fillRect(x,-h,rx*.24,h*2);c.strokeRect(x,-h,rx*.24,h*2)})}
+  if(T.pat==='gold'){c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.ellipse(bx-rx*.1,-h*.18,rx*.6,h*.12,0,0,7);c.fill()}
+  c.restore();
+  const er=Math.max(1.8,h*.13),ex=bx+rx*.55,ey=-h*.12;c.fillStyle='#fff';c.beginPath();c.arc(ex,ey,er,0,7);c.fill();c.fillStyle='#2b2233';c.beginPath();c.arc(ex+er*.3,ey,er*.55,0,7);c.fill();
+  c.strokeStyle='rgba(43,34,51,.6)';c.lineWidth=Math.max(1,L*.015);c.beginPath();c.arc(bx+rx*.88,h*.1,Math.max(1.5,h*.08),-.9,.9);c.stroke();
+  c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(bx-rx*.05,h*.12,rx*.22,h*.11,.5,0,7);c.fill();
+  c.restore();
+  if(T.pat==='gold'){c.fillStyle='#fff7c2';for(let i=0;i<3;i++){const a=t*3+i*2.1,sx=f.x+Math.cos(a)*L*.55,sy=f.y+Math.sin(a)*h*.9,r=Math.max(2,L*.05)*(.6+.4*Math.sin(t*6+i));c.beginPath();c.moveTo(sx,sy-r);c.lineTo(sx+r*.3,sy);c.lineTo(sx,sy+r);c.lineTo(sx-r*.3,sy);c.closePath();c.fill();c.beginPath();c.moveTo(sx-r,sy);c.lineTo(sx,sy+r*.3);c.lineTo(sx+r,sy);c.lineTo(sx,sy-r*.3);c.closePath();c.fill()}}}
+const ICONS={};
+function fishIcon(id){if(ICONS[id])return ICONS[id];const cv=document.createElement('canvas');cv.width=180;cv.height=100;const c=cv.getContext('2d'),T=FTB[id],len=T.pat==='boot'?80:150;drawFishC(c,{T,len,h:len*T.h,x:90,y:52,dir:1,ph:0},0);return ICONS[id]=cv.toDataURL()}
+function cloudPuffs(c,x,y,s,a){c.globalAlpha=a;c.fillStyle='#fff';[[-9,1,4],[-4,-1.5,5],[2,-2,5.5],[8,0,4.2],[0,2,5],[11,1.6,3],[-12,2,3]].forEach(([dx,dy,r])=>{c.beginPath();c.arc(x+dx*s,y+dy*s,r*s,0,7);c.fill()});c.globalAlpha=1}
+function waveY(x,t,G){return G.waterY+Math.sin(x*.02+t*2)*F.u*1.1+Math.sin(x*.045-t*1.3)*F.u*.5}
+function fishDraw(t){const c=F.ctx;if(!c)return;const W=F.W,H=F.H,u=F.u,G=fGeo();
+  let g=c.createLinearGradient(0,0,0,G.waterY);g.addColorStop(0,'#bfe3ff');g.addColorStop(1,'#ffe6f0');c.fillStyle=g;c.fillRect(0,0,W,G.waterY+3*u);
+  c.fillStyle='#ffe28f';c.beginPath();c.arc(W-9*u,9*u,5*u,0,7);c.fill();c.fillStyle='rgba(255,226,143,.35)';c.beginPath();c.arc(W-9*u,9*u,8*u,0,7);c.fill();
+  const span=W+40*u;cloudPuffs(c,((t*9)%span)-20*u,9*u,u*.8,.75);cloudPuffs(c,((t*5+W*.55)%span)-20*u,15*u,u*.6,.55);
+  c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+8;x+=8)c.lineTo(x,waveY(x,t,G));c.lineTo(W,H);c.closePath();g=c.createLinearGradient(0,G.waterY,0,H);g.addColorStop(0,'#7fd6ea');g.addColorStop(.45,'#3b93c6');g.addColorStop(1,'#1f548f');c.fillStyle=g;c.fill();
+  c.save();c.globalAlpha=.08;c.fillStyle='#fff';for(let i=0;i<4;i++){const x0=((i*W/4)+t*12)%(W+20*u);c.beginPath();c.moveTo(x0,G.waterY);c.lineTo(x0+7*u,G.waterY);c.lineTo(x0-5*u,H);c.lineTo(x0-15*u,H);c.closePath();c.fill()}c.restore();
+  c.fillStyle='#f3dca6';c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+20;x+=20)c.lineTo(x,92*u+Math.sin(x*.012)*2*u);c.lineTo(W,H);c.closePath();c.fill();
+  c.fillStyle='#e9c98a';for(let i=0;i<W/(6*u);i++){c.beginPath();c.arc((i*61%Math.max(1,Math.round(W)))+2*u,95*u+(i*17%4)*u,.5*u,0,7);c.fill()}
+  for(let i=0;i<Math.ceil(W/(9*u));i++){const x=i*9*u+3*u+(i*37%5)*u,hg=(10+(i*53%12))*u;c.strokeStyle=i%2?'#3fa36a':'#57c08a';c.lineWidth=1.5*u;c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(x,95*u);for(let s=1;s<=6;s++)c.lineTo(x+Math.sin(t*1.5+s*.8+i)*u*s/3,95*u-hg*s/6);c.stroke()}
+  const sx=W*.72,sy=93*u;c.fillStyle='#ff8a65';c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?1.3*u:3.2*u;c.lineTo(sx+Math.cos(a)*r,sy+Math.sin(a)*r)}c.closePath();c.fill();
+  c.fillStyle='#ffd9e3';c.beginPath();c.arc(W*.3,94*u,2.2*u,Math.PI,0);c.closePath();c.fill();
+  c.strokeStyle='rgba(255,255,255,.6)';c.lineWidth=1.2;F.bub.forEach(b=>{c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.stroke()});
+  F.fish.forEach(f=>drawFishC(c,f,t));
+  c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=.6*u;c.beginPath();for(let x=0;x<=W+8;x+=8){const y=waveY(x,t,G);x?c.lineTo(x,y):c.moveTo(x,y)}c.stroke();
+  const cx=F.cl.x,cy=F.cl.y,tx=cx+G.tipDX,ty=cy+G.tipDY,hp=hookPos();
+  c.fillStyle='rgba(40,70,110,.12)';c.beginPath();c.ellipse(cx,G.waterY+1.5*u,14*u,1.6*u,0,0,7);c.fill();
+  cloudPuffs(c,cx,cy+1*u,u,1);
+  if(F.img&&F.img.complete&&F.img.naturalWidth){const ch=19*u,cw=ch*200/270;c.drawImage(F.img,cx-1.5*u-cw/2,cy-4*u-ch,cw,ch)}
+  c.fillStyle='#c57b45';c.strokeStyle='#7a4a26';c.lineWidth=Math.max(1.5,.4*u);c.beginPath();c.moveTo(cx-11*u,cy-7*u);c.lineTo(cx+8*u,cy-7*u);c.quadraticCurveTo(cx+7*u,cy-1.5*u,cx+3*u,cy-1.5*u);c.lineTo(cx-7*u,cy-1.5*u);c.quadraticCurveTo(cx-10*u,cy-2*u,cx-11*u,cy-7*u);c.closePath();c.fill();c.stroke();
+  c.strokeStyle='#a5612f';c.beginPath();c.moveTo(cx-10*u,cy-4.5*u);c.lineTo(cx+7*u,cy-4.5*u);c.stroke();
+  const n=Object.values(F.caught).reduce((a,b)=>a+b,0);if(n){c.fillStyle='#fff';c.font=`700 ${Math.round(2.6*u)}px Fredoka,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText('🐟×'+n,cx-2*u,cy-4.4*u+.2*u)}
+  c.strokeStyle='#6b4a2e';c.lineWidth=Math.max(2,.8*u);c.lineCap='round';c.beginPath();c.moveTo(cx+3*u,cy-6*u);c.lineTo(tx,ty);c.stroke();c.fillStyle='#5a4a6a';c.beginPath();c.arc(cx+4*u,cy-7*u,1*u,0,7);c.fill();
+  c.strokeStyle='rgba(60,50,80,.8)';c.lineWidth=1.3;c.beginPath();c.moveTo(tx,ty);c.lineTo(hp.x,hp.y);c.stroke();
+  if(F.hook&&!F.hook.landed){const f=F.hook.f;drawFishC(c,Object.assign({},f,{x:hp.x,y:hp.y+f.len*.45,dir:1,rot:-Math.PI/2+Math.sin(t*14)*.15}),t)}
+  else if(F.hook&&F.hook.landed){}
+  c.strokeStyle='#8a93a6';c.lineWidth=Math.max(1.6,.45*u);c.beginPath();c.moveTo(hp.x,hp.y);c.lineTo(hp.x,hp.y+2*u);c.arc(hp.x-1*u,hp.y+2*u,1*u,0,Math.PI);c.lineTo(hp.x-2*u,hp.y+1.2*u);c.stroke();
+  if(!F.hook){c.strokeStyle='#ff8fab';c.lineWidth=Math.max(2,.7*u);c.beginPath();c.moveTo(hp.x-1.6*u,hp.y+2.6*u);c.quadraticCurveTo(hp.x-2.6*u+Math.sin(t*8)*.5*u,hp.y+3.6*u,hp.x-1.2*u,hp.y+4.4*u);c.stroke()}
+  if(!F.hook&&F.phase==='play'){const pr=(Math.sin(t*5)+1)/2;c.strokeStyle=`rgba(255,226,90,${.55+pr*.4})`;c.lineWidth=Math.max(2,.5*u);c.setLineDash([.9*u,.7*u]);c.beginPath();c.arc(hp.x-.6*u,hp.y+2*u,(3.2+pr*.6)*u,0,7);c.stroke();c.setLineDash([])}
+  F.fx.forEach(p=>{const a=1-p.t/p.life;if(p.drop){c.fillStyle=`rgba(220,245,255,${a})`;c.beginPath();c.arc(p.x,p.y,.7*u,0,7);c.fill()}
+    else{c.globalAlpha=a;c.font=`700 ${Math.round((p.big?7:4.5)*u)}px Fredoka,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.lineWidth=.8*u;c.strokeStyle='#fff';const y=p.y-p.t*8*u;c.strokeText(p.txt,p.x,y);c.fillStyle=p.big?'#ff6f91':'#3b2d52';c.fillText(p.txt,p.x,y);c.globalAlpha=1}})}
+
+/* win */
+function enterWin(){$('#winTitle').textContent=`${nm()} wins!`;drawMain('#catWin',{mood:'happy',trophy:true});
+  $('#trophies').innerHTML=Array.from({length:Math.min(S.wins,24)},()=>`<svg viewBox="-34 -12 68 76">${trophySVG(0,0,1)}</svg>`).join('')+(S.wins>24?`<b>+${S.wins-24}</b>`:'');confetti();SFX.cheer()}
+$('#again').addEventListener('click',newRound);
+$('#newCat').addEventListener('click',()=>resetGame());
+function resetGame(){S.it={};S.name='';S.tab='hat';S.bowl=[];S.kstate='mix';S.needNew=true;S.maze=null;S.busy=false;show('cat')}
+$('#restart').addEventListener('click',()=>{$('#modal').hidden=false;$('#yes').focus()});
+$('#no').addEventListener('click',()=>$('#modal').hidden=true);
+$('#yes').addEventListener('click',()=>{$('#modal').hidden=true;SFX.whoosh();resetGame()});
+
+/* confetti */
+function confetti(){const cv=$('#confetti');cv.hidden=false;const dpr=window.devicePixelRatio||1,W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);
+  const C=['#ff6f91','#ffd24a','#7ad0b8','#9b7bff','#5aa9e6','#ff9f43'],P=Array.from({length:150},()=>({x:Math.random()*W,y:-20-Math.random()*H*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6,c:pick(C),w:6+Math.random()*6}));
+  const t0=performance.now();const tick=t=>{x.clearRect(0,0,W,H);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-3,p.w,6);x.restore()});if(t-t0<3600)requestAnimationFrame(tick);else{x.clearRect(0,0,W,H);cv.hidden=true}};requestAnimationFrame(tick)}
+
+/* silly moments */
+setInterval(()=>{if(!['judges','kitchen'].includes(S.screen)||document.hidden)return;const js=$$(`#s-${S.screen} .judge`);if(!js.length)return;const j=pick(js);if(j.classList.length>1)return;
+  const kind=pick(['sneeze','sleep','spin']),txt={sneeze:'Achoo!',sleep:'Zzz…',spin:'Wheee!'}[kind];j.classList.add(kind);j.insertAdjacentHTML('afterbegin',`<div class="jb">${txt}</div>`);if(kind==='sneeze')SFX.achoo();
+  setTimeout(()=>{j.classList.remove(kind);j.querySelector('.jb')?.remove()},kind==='sleep'?2600:1500)},9000);
+
+/* start */
+$('#brand').insertAdjacentHTML('afterbegin',catSVG(FURS.orange,{hat:'chef'},{vb:'26 -14 148 160'}));
+enterCat();
+window.__pb={S,F,FT,IB,ING,makeJudges,makeName,dishTraits,verdict,isWin,bfs,mzMove,setSpeed:v=>SPEED=v};
+}
+</script>
+</body>
+</html>
