@@ -14,6 +14,14 @@
 
 window.GAMES = [
   {
+    id: "the-mane-event",
+    title: "The Mane Event",
+    teaser: "Run a pet salon: wash, snip, colour, curl and braid lions, poodles, Persian cats and alpacas.",
+    tile: "games/the-mane-event/tile.svg",
+    showTitle: true,
+    added: "2026-12-09"
+  },
+  {
     id: "purrfect-bake-off",
     title: "Purrfect Bake-Off",
     teaser: "Dress up your cat, bake something amazing, and win over three very picky cat judges.",
