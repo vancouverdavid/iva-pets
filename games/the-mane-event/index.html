@@ -447,7 +447,7 @@ function drawLock(c,L){
   for(const [o,col,lw] of [[-.3,'rgba(255,255,255,.4)',1.8],[.02,'rgba(40,26,52,.24)',1.6],[.28,'rgba(255,255,255,.22)',1.5],[-.12,'rgba(40,26,52,.14)',1.2]]){c.beginPath();for(let i=0;i<n;i++){const w=tw(i)*o,x=P[i].x+NX[i]*w,y=P[i].y+NY[i]*w;i?c.lineTo(x,y):c.moveTo(x,y)}c.strokeStyle=col;c.lineWidth=lw;c.stroke()}
   // flyaway frizz on tangled hair
   const tg=L.tangle*(1-.6*L.wet);
-  if(tg>.12&&n>3){const k=Math.round(tg*5);c.lineWidth=1.8;for(let j=0;j<k;j++){const r1=fr(Math.sin(L.seed*12.9898+j*78.233)*43758.5),r2=fr(r1*91.7+j*.37),i=1+Math.floor(r1*(n-2)),p=P[i],sd=r2<.5?-1:1,ln=L.w*(.8+r2);
+  if(tg>.12&&n>3){const k=Math.round(tg*5);c.lineWidth=1.8;for(let j=0;j<k;j++){const r1=fr(Math.sin(L.seed*12.9898+j*78.233)*43758.5),r2=fr(r1*91.7+j*.37),i=1+Math.floor(r1*Math.max(1,n-4)),p=P[i],sd=r2<.5?-1:1,ln=L.w*(.35+.45*r2);
     c.strokeStyle=css(dark(segCol(L,p.si),.3));c.beginPath();c.moveTo(p.x,p.y);c.quadraticCurveTo(p.x+NX[i]*sd*ln*.9+(r2-.5)*ln,p.y+NY[i]*sd*ln*.9-ln*.4,p.x+NX[i]*sd*ln*1.25,p.y+NY[i]*sd*ln*1.25+ln*.3);c.stroke()}}
   // glossy wet dye, soap and mud
   for(let i=1;i<n;i++){const si=P[i].si,w=tw(i),p=P[i],q=P[i-1];
@@ -670,14 +670,14 @@ function continuous(x,y,dt){const t=TOOL;
   else if(t==='tonic'){forLocks(x,y,RZ(TOOLI.tonic.r),L=>{if(L.len<L.max){const old=L.len;L.len=Math.min(L.max,L.len+dt*120);for(let i=Math.floor(old/L.seg);i<N;i++){if(i*L.seg>=old){L.col[i]=L.nc.slice();L.dirt[i]=0;L.soap[i]=0;L.dye[i]=null}}}});if(Math.random()<.3)addP({t:'spark',x:x+(Math.random()-.5)*50,y:y+(Math.random()-.5)*50,vy:-50,c:'#7be0a8',r:6})}
 }
 function segX(ax,ay,bx,by,cx_,cy,dx,dy){const r=(bx-ax)*(dy-cy)-(by-ay)*(dx-cx_);if(Math.abs(r)<1e-6)return null;const t=((cx_-ax)*(dy-cy)-(cy-ay)*(dx-cx_))/r,u=((cx_-ax)*(by-ay)-(cy-ay)*(bx-ax))/r;return t>=0&&t<=1&&u>=0&&u<=1?u:null}
-function cutHits(x0,y0,x1,y1){const H=[];
+function cutHits(x0,y0,x1,y1){const H=[];{const d=Math.hypot(x1-x0,y1-y0)||1,ux=(x1-x0)/d*10,uy=(y1-y0)/d*10;x0-=ux;y0-=uy;x1+=ux;y1+=uy}
   for(const L of G.locks){if(L.braided)continue;const P=pts(L);
     for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(Math.max(a.x,b.x)<Math.min(x0,x1)-2||Math.min(a.x,b.x)>Math.max(x0,x1)+2||Math.max(a.y,b.y)<Math.min(y0,y1)-2||Math.min(a.y,b.y)>Math.max(y0,y1)+2)continue;
-      const u=segX(x0,y0,x1,y1,a.x,a.y,b.x,b.y);if(u===null)continue;const sv=a.s+(b.s-a.s)*u;if(sv>L.len-5||sv<12)break;
+      const u=segX(x0,y0,x1,y1,a.x,a.y,b.x,b.y);if(u===null)continue;const sv=a.s+(b.s-a.s)*u;if(sv>L.len-2)continue;
       H.push({L,s:sv,ox:a.x+(b.x-a.x)*u,oy:a.y+(b.y-a.y)*u,rest:P.slice(i+1)});break}}
   return H}
 function cutAlong(x0,y0,x1,y1){const H=cutHits(x0,y0,x1,y1);
-  for(const h of H){const {L,rest,ox,oy}=h;addP({t:'clip',x:ox,y:oy,pts:[[0,0],...rest.map(p=>[p.x-ox,p.y-oy])],w:L.w*.8,c:css(segCol(L,rest[0].si)),vx:(Math.random()-.5)*60,vy:-20,g:900,vr:(Math.random()-.5)*4,fade:.7});L.len=Math.max(12,h.s);L.dirty=true}
+  for(const h of H){const {L,rest,ox,oy}=h;addP({t:'clip',x:ox,y:oy,pts:[[0,0],...rest.map(p=>[p.x-ox,p.y-oy])],w:L.w*.8,c:css(segCol(L,rest[0].si)),vx:(Math.random()-.5)*60,vy:-20,g:900,vr:(Math.random()-.5)*4,fade:.7});L.len=Math.max(3,h.s);L.dirty=true}
   if(H.length){SFX.snip();setTimeout(()=>SFX.snip(),90);G.items=G.items.filter(it=>{const L=G.locks[it.lock];if(it.f*L.max>L.len+2){flyItem(it,true);return false}return true})}
 }
 function itemPos(it){const L=G.locks[it.lock],P=pts(L),s=Math.min(L.len,it.f*L.max);for(const q of P)if(q.s>=s)return q;return P[P.length-1]}
