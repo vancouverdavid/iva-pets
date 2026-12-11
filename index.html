@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Iva's Pets</title>
-<meta name="claude:search" content="A cozy, sparkly pet-themed games website in deep plum and violet, where each menu-card tile opens a browser game made by a young game designer. Looks like a cat's kitchen at night with a moonlit window, shelves of jars and string lights. Like a cat café menu or a storybook game launcher.">
+<meta name="claude:search" content="A cozy, sparkly pet-themed games website in deep plum and violet, where each menu-card tile opens a browser game made by a young game designer. Looks like a cat's kitchen at night with a moonlit window, shelves of jars and string lights. Like a cat café menu or a storybook game launcher. A pink odometer near the bottom counts how many visitors have come.">
 <meta name="description" content="Pet games made by Iva. Come on in and play.">
 <meta name="theme-color" content="#1c0f2b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -171,6 +171,41 @@ h1,h2{font-family:Pacifico,"Brush Script MT",cursive;font-weight:400;line-height
 .tip strong{color:var(--ink)}
 .tip small{font-size:14px}
 </style>
+<style>
+.visits{display:flex;justify-content:center;padding-block:4px 30px}
+.odo{display:inline-flex;flex-direction:column;align-items:center;gap:9px;padding:14px 22px 12px;border:2px solid var(--line);border-radius:24px;background:var(--panel);box-shadow:0 6px 0 #12081e}
+.odo .digits{display:flex;gap:5px}
+.odo .digits span{display:grid;place-items:center;width:30px;height:42px;font:700 26px/1 Quicksand,"Trebuchet MS",system-ui,sans-serif;border-radius:12px;background:#1c0f2b;color:var(--pink);text-shadow:0 2px 0 #7b4dd6;box-shadow:inset 0 0 0 2px #c9a8ff40}
+.odo small{color:var(--soft);font-size:15px;font-weight:600}
+.odo img{height:22px;display:block}
+</style>
+<section class="visits wrap" id="visits" hidden>
+  <div class="odo"><div class="digits" id="digits" role="img"></div><small>pet lovers have visited Iva&#39;s Pets</small></div>
+</section>
+<script>
+{
+  // Visitor counter: each browser is counted once (remembered in localStorage), later visits just read the total.
+  // Uses a free, no-signup counting service; no cookies. If it's unreachable the counter simply stays hidden.
+  const KEY = 'iva-pet-visitors', API = 'https://countapi.mileshilliard.com/api/v1/';
+  const box = document.getElementById('visits'), digits = document.getElementById('digits');
+  let seen = false; try { seen = localStorage.getItem('ip_counted') === '1'; } catch (e) {}
+  const remember = () => { try { localStorage.setItem('ip_counted', '1'); } catch (e) {} };
+  const show = n => {
+    if (!Number.isFinite(n) || n < 0) return fallback();
+    digits.innerHTML = [...String(n).padStart(5, '0')].map(d => `<span>${d}</span>`).join('');
+    digits.setAttribute('aria-label', `${n.toLocaleString()} visitors`); box.hidden = false;
+  };
+  const fallback = () => {
+    const img = new Image(); img.alt = 'Visitor count';
+    img.onload = () => { digits.replaceChildren(img); box.hidden = false; };
+    img.src = API + 'get/' + KEY + '/shield?text=visitors';
+  };
+  fetch(API + (seen ? 'get/' : 'hit/') + KEY, { cache: 'no-store' })
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(d => { remember(); show(parseInt(d.value, 10)); })
+    .catch(() => { remember(); fallback(); });
+}
+</script>
 <footer class="tip wrap">
   <p><strong>Play it like an app:</strong> on an iPad or iPhone, tap Share, then Add to Home Screen.</p>
   <small>Games by Iva · iva.pet</small>
